@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ApplyPilot</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f3ee;--card:#fff;--ink:#14171c;--muted:#656b75;--line:#e3e1d9;--accent:#0f4c81;--accent2:#e8f0f8;--accent-ink:#fff;
+--ok:#12775a;--okbg:#e0f3ec;--warn:#92600a;--warnbg:#fbefd0;--bad:#b3261e;--badbg:#fce6e3;--neu:#ebe9e2;--wait:#5b3fb5;--waitbg:#ece6fa;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101216;--card:#181b21;--ink:#eceef2;--muted:#9aa1ad;--line:#2a2e36;--accent:#7fb2e8;--accent2:#172a3d;--accent-ink:#08121d;
+--ok:#5fd3ab;--okbg:#10302a;--warn:#f0c15a;--warnbg:#332a10;--bad:#ff8f84;--badbg:#3a1a17;--neu:#252930;--wait:#b7a2ff;--waitbg:#262040;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101216;--card:#181b21;--ink:#eceef2;--muted:#9aa1ad;--line:#2a2e36;--accent:#7fb2e8;--accent2:#172a3d;--accent-ink:#08121d;
+--ok:#5fd3ab;--okbg:#10302a;--warn:#f0c15a;--warnbg:#332a10;--bad:#ff8f84;--badbg:#3a1a17;--neu:#252930;--wait:#b7a2ff;--waitbg:#262040;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:22px 20px 72px}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:30px}
+.brand{font:600 22px Fraunces,Georgia,serif;letter-spacing:-.01em;display:flex;align-items:center;gap:9px}
+.logo{width:28px;height:28px;border-radius:8px;background:var(--accent);display:grid;place-items:center}
+.logo svg{width:16px;height:16px;fill:var(--accent-ink)}
+button{font:inherit;cursor:pointer;color:inherit}
+.btn{border:1px solid var(--line);background:var(--card);padding:8px 14px;border-radius:9px;font-weight:500;text-decoration:none;color:var(--ink);display:inline-block}
+.btn:hover{border-color:var(--muted)}
+.btn.pri{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.pri:disabled{opacity:.45;cursor:not-allowed}
+.hdr-actions{display:flex;gap:8px}
+h1{font:600 clamp(28px,4.4vw,40px)/1.1 Fraunces,Georgia,serif;letter-spacing:-.02em;margin:0 0 10px}
+.sub{color:var(--muted);max-width:62ch;margin:0 0 28px}
+/* stepper */
+.stepper{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:22px}
+.step{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;gap:12px;align-items:flex-start;position:relative}
+.step:hover{border-color:var(--muted)}
+.step .n{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:13px;background:var(--neu);color:var(--muted)}
+.step b{display:block;font-size:14.5px}
+.step small{color:var(--muted);font-size:12.5px;display:block;line-height:1.35;margin-top:2px}
+.step.done .n{background:var(--ok);color:#fff}
+.step.cur{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent2)}
+.step.cur .n{background:var(--accent);color:var(--accent-ink)}
+.step.view::after{content:"";position:absolute;left:16px;right:16px;bottom:-1px;height:3px;border-radius:3px;background:var(--accent)}
+.spin{width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:r .8s linear infinite}
+@keyframes r{to{transform:rotate(360deg)}}
+@media(max-width:700px){.stepper{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}}
+/* cards */
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px}
+.panel{display:none}.panel.on{display:block}
+h2{font:600 22px Fraunces,Georgia,serif;margin:0 0 4px;letter-spacing:-.01em}
+.lead{color:var(--muted);margin:0 0 18px}
+.drop{border:2px dashed var(--line);border-radius:14px;padding:40px 16px;text-align:center;cursor:pointer;transition:.15s}
+.drop.over,.drop:hover,.drop:focus-visible{border-color:var(--accent);background:var(--accent2);outline:0}
+.drop b{display:block;font-size:16px}.drop small{color:var(--muted)}
+.file{display:flex;justify-content:space-between;gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.file .nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.file small{color:var(--muted)}
+.link{background:none;border:0;color:var(--accent);padding:0;font-weight:500}
+.msg{margin-top:14px;padding:12px 14px;border-radius:10px;font-size:14px}
+.msg.ok{background:var(--okbg);color:var(--ok)}.msg.err{background:var(--badbg);color:var(--bad)}
+.how{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;list-style:none;padding:0;margin:22px 0 0;counter-reset:h}
+.how li{counter-increment:h;border-top:3px solid var(--line);padding-top:8px;font-size:13px;color:var(--muted)}
+.how li::before{content:"0" counter(h);display:block;color:var(--ink);font-weight:600;font-size:12px}
+@media(max-width:700px){.how{grid-template-columns:1fr 1fr}}
+.run{display:flex;gap:14px;align-items:center;background:var(--accent2);border-radius:12px;padding:14px 16px;margin-bottom:18px}
+.run .t{font-weight:600}.run small{color:var(--muted);display:block}
+.pulse{width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 0 var(--accent);animation:p 1.6s infinite}
+@keyframes p{70%{box-shadow:0 0 0 9px transparent}100%{box-shadow:0 0 0 0 transparent}}
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px}
+.stat{border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.stat b{display:block;font:600 26px Fraunces,Georgia,serif;font-variant-numeric:tabular-nums}.stat small{color:var(--muted);font-size:12.5px}
+@media(max-width:700px){.stats{grid-template-columns:1fr 1fr}}
+/* approvals */
+.gm{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:18px}
+.gm p{margin:0;color:var(--muted);max-width:52ch;font-size:14px}.gm b{color:var(--ink)}
+.list{display:grid;gap:10px}
+.item{border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center}
+.ring{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;background:conic-gradient(var(--c) calc(var(--s)*1%),var(--neu) 0);position:relative}
+.ring::before{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--card)}.ring span{position:relative}
+.item h3{margin:0;font-size:15px}.item p{margin:2px 0 0;color:var(--muted);font-size:13px}
+@media(max-width:600px){.item{grid-template-columns:auto 1fr}.item .pill{grid-column:1/-1;justify-self:start}}
+/* log */
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.tools input,.tools select{padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font:inherit}
+.tools input{flex:1;min-width:180px}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:720px}
+th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:10px 12px;border-bottom:1px solid var(--line);background:var(--bg)}
+td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr.r{cursor:pointer}tr.r:hover td{background:var(--bg)}
+tr.d td{background:var(--bg);color:var(--muted);font-size:13.5px;white-space:pre-wrap}
+tr:last-child td{border-bottom:0}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap}
+.s-sent{background:var(--okbg);color:var(--ok)}.s-skip{background:var(--neu);color:var(--muted)}.s-weak{background:var(--warnbg);color:var(--warn)}
+.s-err{background:var(--badbg);color:var(--bad)}.s-wait{background:var(--waitbg);color:var(--wait)}
+.muted{color:var(--muted)}.empty{padding:32px;text-align:center;color:var(--muted)}
+.foot{display:flex;justify-content:space-between;align-items:center;margin-top:12px;color:var(--muted);font-size:13px}
+a{color:var(--accent)}
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);padding:24px;width:min(540px,92vw)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+label{display:block;font-weight:600;font-size:13px;margin:14px 0 5px}
+dialog input{width:100%;padding:10px 12px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
+.hint{color:var(--muted);font-size:12.5px;margin-top:4px}.row{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand"><div class="logo"><svg viewBox="0 0 24 24"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg></div>ApplyPilot</div>
+  <div class="hdr-actions"><button class="btn" id="theme" aria-label="Toggle theme">Theme</button><button class="btn" id="openSettings">Settings</button></div>
+</header>
+
+<h1>From resume to sent application.</h1>
+<p class="sub">Upload your resume, approve each drafted application from your Gmail, then track every outcome in one log. Nothing is sent without your approval.</p>
+
+<nav class="stepper" id="stepper">
+  <button class="step" data-p="1"><span class="n">1</span><span><b>Upload resume</b><small id="s1">Start a new search</small></span></button>
+  <button class="step" data-p="2"><span class="n">2</span><span><b>Approve in Gmail</b><small id="s2">Waiting for a run</small></span></button>
+  <button class="step" data-p="3"><span class="n">3</span><span><b>Application log</b><small id="s3">No results yet</small></span></button>
+</nav>
+
+<section class="card panel" id="p1">
+  <h2>Upload your resume</h2><p class="lead">We read your resume, search portals for roles that accept email applications, score each match and draft a cover letter.</p>
+  <div id="runBox"></div>
+  <div class="drop" id="drop" tabindex="0" role="button"><b>Drop your resume PDF here</b><small>or click to browse &middot; PDF only, up to 10&nbsp;MB</small></div>
+  <input type="file" id="fileInput" accept="application/pdf,.pdf" class="hide">
+  <div class="file hide" id="fileRow"><div><div class="nm" id="fileName"></div><small id="fileSize"></small></div><button class="link" id="removeFile">Remove</button></div>
+  <button class="btn pri" id="submitBtn" style="width:100%;margin-top:16px;padding:13px" disabled>Start job search</button>
+  <div id="status" aria-live="polite"></div>
+  <ol class="how"><li>Read resume</li><li>Search job portals</li><li>Score &amp; write letters</li><li>You approve in Gmail</li></ol>
+</section>
+
+<section class="card panel" id="p2">
+  <h2>Approve in Gmail</h2><p class="lead">Each strong match arrives as an email titled <b>ApplyPilot: approve application…</b> Open it, review the cover letter and choose Approve or Decline.</p>
+  <div class="gm"><p><b>Approvals happen in your inbox.</b> Approved applications are emailed to the employer with your resume attached; declined ones are logged as skipped. Approval links expire after 48 hours.</p>
+    <a class="btn pri" target="_blank" rel="noopener" href="https://mail.google.com/mail/u/0/#search/subject%3A%22ApplyPilot%3A+approve%22">Open approval emails</a></div>
+  <div class="stats" id="aStats"></div>
+  <div class="list" id="aList"></div>
+</section>
+
+<section class="card panel" id="p3">
+  <h2>Application log</h2><p class="lead">Every job the workflow evaluated, with its score and outcome. Click a row for details.</p>
+  <div class="stats" id="lStats"></div>
+  <div class="tools"><input id="q" type="search" placeholder="Search company, role, email…"><select id="f"><option value="">All statuses</option><option value="sent">Sent</option><option value="wait">Awaiting approval</option><option value="skip">Skipped</option><option value="weak">Not sent</option><option value="err">Errors</option></select>
+    <button class="btn" id="csv">Export CSV</button><button class="btn" id="refresh">Refresh</button></div>
+  <div class="tw"><table><thead><tr><th>Date</th><th>Company &amp; role</th><th>Score</th><th>Status</th><th>Contact</th></tr></thead><tbody id="rows"></tbody></table><div class="empty hide" id="empty"></div></div>
+  <div class="foot"><span id="updated"></span><span id="count"></span></div>
+</section>
+</div>
+
+<dialog id="settings">
+  <h2>n8n connection</h2>
+  <label for="uploadUrl">Upload webhook URL</label>
+  <input id="uploadUrl" type="url" placeholder="https://your-n8n.app/webhook/applypilot-upload-cv">
+  <div class="hint">Production URL of the Upload Resume Form node (path <code>applypilot-upload-cv</code>).</div>
+  <label for="resultsUrl">Results webhook URL</label>
+  <input id="resultsUrl" type="url" placeholder="https://your-n8n.app/webhook/applypilot-results">
+  <div class="hint">Production URL of the Results Endpoint node (path <code>applypilot-results</code>).</div>
+  <div class="row"><button class="btn" id="cancelSettings">Cancel</button><button class="btn pri" id="saveSettings">Save</button></div>
+</dialog>
+
+<script>
+const DEFAULTS={uploadUrl:"",resultsUrl:""};
+const $=id=>document.getElementById(id);
+const st={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}},del(k){try{localStorage.removeItem(k)}catch{}}};
+const cfg=()=>({uploadUrl:st.get("ap_upload")||DEFAULTS.uploadUrl,resultsUrl:st.get("ap_results")||DEFAULTS.resultsUrl});
+const MAX=10*1048576;
+let file=null,rows=[],view=1,timer=null,logOk=false;
+const run=()=>{try{return JSON.parse(st.get("ap_run"))}catch{return null}};
+
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function kind(s){s=String(s||"");return /^sent/i.test(s)?"sent":/await|pending/i.test(s)?"wait":/skipped/i.test(s)?"skip":/error/i.test(s)?"err":"weak"}
+const label={sent:"Sent",wait:"Awaiting approval",skip:"Skipped",weak:"Not sent",err:"Error"};
+function pill(r){const k=kind(r.status);return el("span","pill s-"+k,r.status&&k!=="sent"&&k!=="wait"?r.status:label[k])}
+const scoreColor=n=>n>=75?"var(--ok)":n>=50?"var(--warn)":"var(--bad)";
+function ago(ms){const s=Math.floor(ms/1000),m=Math.floor(s/60);return m<1?s+"s":m<60?m+" min":Math.floor(m/60)+" h "+(m%60)+" min"}
+function say(k,t){const s=$("status");s.replaceChildren();if(t)s.appendChild(el("div","msg "+k,t))}
+
+/* ---- navigation ---- */
+function show(n){view=n;document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("on",p.id==="p"+n));render()}
+document.querySelectorAll(".step").forEach(b=>b.onclick=()=>show(+b.dataset.p));
+
+/* ---- upload ---- */
+function pick(f){say("","");if(!f)return;
+  if(f.type!=="application/pdf"&&!/\.pdf$/i.test(f.name))return say("err","Please choose a PDF file.");
+  if(f.size>MAX)return say("err","That file is over 10 MB.");
+  file=f;$("fileName").textContent=f.name;$("fileSize").textContent=f.size>1048576?(f.size/1048576).toFixed(1)+" MB":Math.max(1,Math.round(f.size/1024))+" KB";
+  $("fileRow").classList.remove("hide");$("drop").classList.add("hide");$("submitBtn").disabled=false}
+function clearFile(){file=null;$("fileInput").value="";$("fileRow").classList.add("hide");$("drop").classList.remove("hide");$("submitBtn").disabled=true}
+$("drop").onclick=()=>$("fileInput").click();
+$("drop").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$("fileInput").click()}};
+$("fileInput").onchange=e=>pick(e.target.files[0]);$("removeFile").onclick=clearFile;
+["dragenter","dragover"].forEach(t=>$("drop").addEventListener(t,e=>{e.preventDefault();$("drop").classList.add("over")}));
+["dragleave","drop"].forEach(t=>$("drop").addEventListener(t,e=>{e.preventDefault();$("drop").classList.remove("over")}));
+$("drop").addEventListener("drop",e=>pick(e.dataTransfer.files[0]));
+
+$("submitBtn").onclick=async()=>{
+  const {uploadUrl}=cfg();
+  if(!uploadUrl){say("err","Add your n8n upload webhook URL in Settings first.");return $("settings").showModal()}
+  if(!file)return;
+  const b=$("submitBtn");b.disabled=true;b.textContent="Uploading…";say("","");
+  try{
+    const fd=new FormData();fd.append("resume",file,file.name);
+    const res=await fetch(uploadUrl,{method:"POST",body:fd});
+    if(!res.ok)throw new Error("n8n answered "+res.status+". Is the workflow active and the URL the production one?");
+    st.set("ap_run",JSON.stringify({t:Date.now(),base:rows.length,name:file.name}));
+    clearFile();say("ok","Resume received. The search is running and can take several minutes.");
+    await loadLog();startPolling();show(2);
+  }catch(err){say("err",err instanceof TypeError?"Could not reach n8n. Check the URL and that CORS is allowed on the webhook.":err.message);b.disabled=!file}
+  finally{b.textContent="Start job search"}
+};
+
+/* ---- data ---- */
+async function loadLog(){
+  const {resultsUrl}=cfg();
+  if(!resultsUrl){logOk=false;render();return}
+  try{
+    const res=await fetch(resultsUrl,{cache:"no-store"});if(!res.ok)throw 0;
+    let d=await res.json();if(!Array.isArray(d))d=d?[d]:[];
+    rows=d.filter(r=>r&&(r.company||r.hiring_email||r.status));logOk=true;
+    $("updated").textContent="Updated "+new Date().toLocaleTimeString();
+  }catch{logOk=false;$("updated").textContent="Could not load log"}
+  render();
+}
+function startPolling(){clearInterval(timer);let n=0;timer=setInterval(()=>{loadLog();if(++n>120)clearInterval(timer)},15000)}
+
+/* ---- render ---- */
+function stat(n,l){const d=el("div","stat");d.append(el("b","",n),el("small","",l));return d}
+function counts(list){const c={sent:0,wait:0,skip:0,weak:0,err:0};list.forEach(r=>c[kind(r.status)]++);return c}
+function render(){
+  const rn=run(),fresh=rn?rows.slice(rn.base):[],c=counts(fresh),all=counts(rows);
+  const waiting=!!rn&&fresh.length===0;
+  /* stepper */
+  const S=document.querySelectorAll(".step");
+  S.forEach((s,i)=>s.classList.remove("done","cur","view"));S[view-1].classList.add("view");
+  const ns=[...S].map(s=>s.querySelector(".n"));ns.forEach((n,i)=>n.textContent=i+1);
+  if(!rn){S[0].classList.add("cur");$("s1").textContent="Start a new search";$("s2").textContent="Waiting for a run";}
+  else{S[0].classList.add("done");ns[0].textContent="✓";$("s1").textContent=rn.name||"Resume uploaded";
+    if(waiting){S[1].classList.add("cur");ns[1].replaceChildren(el("span","spin"));$("s2").textContent="Searching & drafting · "+ago(Date.now()-rn.t)}
+    else{S[1].classList.add("cur");$("s2").textContent=(c.wait?c.wait+" awaiting you · ":"")+(c.sent+c.skip)+" decided"}}
+  if(rows.length){if(rn&&!waiting&&!c.wait&&c.sent+c.skip>0){S[1].classList.remove("cur");S[1].classList.add("done");ns[1].textContent="✓";S[2].classList.add("cur")}}
+  $("s3").textContent=!logOk?"Add results URL in Settings":rows.length?rows.length+" jobs · "+all.sent+" sent":"No results yet";
+  /* run box */
+  const rb=$("runBox");rb.replaceChildren();
+  if(rn){const d=el("div","run"),t=el("div");d.append(el("div","pulse"));
+    t.append(el("div","t",waiting?"Run in progress":"Run started"),el("small","",(rn.name||"Resume")+" · started "+ago(Date.now()-rn.t)+" ago · "+fresh.length+" new result"+(fresh.length===1?"":"s")));
+    d.append(t);const x=el("button","link","Clear");x.style.marginLeft="auto";x.onclick=()=>{st.del("ap_run");render()};d.append(x);rb.append(d)}
+  /* approvals */
+  const aS=$("aStats");aS.replaceChildren(stat(waiting?"…":c.wait,"Awaiting approval"),stat(c.sent,"Approved & sent"),stat(c.skip,"Declined"),stat(c.weak+c.err,"Not sent / errors"));
+  const L=$("aList");L.replaceChildren();
+  const src=rn?fresh:rows.slice(-10);
+  if(!src.length)L.append(el("div","empty",!rn?"Upload a resume to start. Results from your current run will appear here.":waiting?"The workflow is still reading your resume and searching job portals. Approval emails will start arriving in Gmail shortly.":""));
+  [...src].reverse().forEach(r=>{const n=Number(r.score)||0,it=el("div","item"),ring=el("div","ring");
+    ring.style.setProperty("--s",n);ring.style.setProperty("--c",scoreColor(n));ring.append(el("span","",r.score===""||r.score==null?"–":n));
+    const m=el("div");m.append(el("h3","",(r.company||"Unknown company")+(r.title?" · "+r.title:"")),el("p","",(r.hiring_email||"No contact email")+(r.location?" · "+r.location:"")));
+    it.append(ring,m,pill(r));L.append(it)});
+  /* log */
+  const lS=$("lStats");lS.replaceChildren();
+  const sc=rows.map(r=>Number(r.score)).filter(n=>n>0),avg=sc.length?Math.round(sc.reduce((a,b)=>a+b,0)/sc.length):"–";
+  lS.append(stat(rows.length,"Jobs evaluated"),stat(all.sent,"Applications sent"),stat(all.wait,"Awaiting approval"),stat(avg,"Average score"));
+  drawRows();
+}
+function drawRows(){
+  const q=$("q").value.trim().toLowerCase(),f=$("f").value,B=$("rows");B.replaceChildren();
+  const list=[...rows].reverse().filter(r=>(!f||kind(r.status)===f)&&(!q||[r.company,r.title,r.hiring_email,r.location].join(" ").toLowerCase().includes(q)));
+  const E=$("empty");E.classList.toggle("hide",list.length>0);E.textContent=!cfg().resultsUrl?"Add the results webhook URL in Settings to see your log.":"No applications match.";
+  $("count").textContent=list.length+" of "+rows.length+" shown";
+  list.forEach(r=>{
+    const tr=el("tr","r"),co=el("div");
+    const nm=(r.apply_url&&/^https?:\/\//i.test(r.apply_url))?Object.assign(el("a","",r.company||"Job posting"),{href:r.apply_url,target:"_blank",rel:"noopener"}):el("b","",r.company||"");
+    nm.onclick=e=>e.stopPropagation();co.append(nm,el("div","muted",[r.title,r.location].filter(Boolean).join(" · ")));
+    const sctd=el("td");const s=el("b","",r.score===""||r.score==null?"–":r.score);s.style.color=scoreColor(Number(r.score)||0);sctd.append(s);
+    const ps=el("td");ps.append(pill(r));
+    const c1=el("td");c1.append(co);const dt=el("td","muted",r.datetime||"");
+    tr.append(dt,c1,sctd,ps,el("td","",r.hiring_email||""));
+    const d=el("tr","d hide"),dc=el("td");dc.colSpan=5;
+    dc.textContent=["Why: "+(r.score_reasons||"–"),"Matched: "+(r.matched_skills||"–"),"Missing: "+(r.missing_skills||"–"),r.email_subject?"Subject: "+r.email_subject:"",r.coverletter?"\n"+r.coverletter:""].filter(Boolean).join("\n");
+    d.append(dc);tr.onclick=()=>d.classList.toggle("hide");B.append(tr,d)});
+}
+$("q").oninput=drawRows;$("f").onchange=drawRows;$("refresh").onclick=loadLog;
+$("csv").onclick=()=>{if(!rows.length)return;const k=Object.keys(rows[0]);
+  const esc=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
+  const blob=new Blob([[k.join(","),...rows.map(r=>k.map(x=>esc(r[x])).join(","))].join("\n")],{type:"text/csv"});
+  const a=Object.assign(document.createElement("a"),{href:URL.createObjectURL(blob),download:"applypilot-log.csv"});a.click()};
+
+/* ---- settings & theme ---- */
+$("openSettings").onclick=()=>{const c=cfg();$("uploadUrl").value=c.uploadUrl;$("resultsUrl").value=c.resultsUrl;$("settings").showModal()};
+$("cancelSettings").onclick=()=>$("settings").close();
+$("saveSettings").onclick=()=>{st.set("ap_upload",$("uploadUrl").value.trim());st.set("ap_results",$("resultsUrl").value.trim());$("settings").close();loadLog()};
+$("theme").onclick=()=>{const d=document.documentElement,dark=d.dataset.theme==="dark"||(!d.dataset.theme&&matchMedia("(prefers-color-scheme:dark)").matches);
+  d.dataset.theme=dark?"light":"dark";st.set("ap_theme",d.dataset.theme)};
+if(st.get("ap_theme"))document.documentElement.dataset.theme=st.get("ap_theme");
+setInterval(()=>{if(run()&&rows.length===(run().base||0))render()},30000);
+
+(async()=>{await loadLog();const rn=run();if(rn){startPolling();show(2)}else show(1)})();
+</script>
+</body>
+</html>
