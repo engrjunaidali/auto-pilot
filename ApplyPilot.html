@@ -17,7 +17,7 @@ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:en
 *{box-sizing:border-box}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-.wrap{max-width:1040px;margin:0 auto;padding:22px 20px 72px}
+.wrap{max-width:1120px;margin:0 auto;padding:28px 24px 72px}
 header{display:flex;align-items:center;justify-content:space-between;margin-bottom:30px}
 .brand{font:600 22px Fraunces,Georgia,serif;letter-spacing:-.01em;display:flex;align-items:center;gap:9px}
 .logo{width:28px;height:28px;border-radius:8px;background:var(--accent);display:grid;place-items:center}
@@ -29,9 +29,36 @@ button{font:inherit;cursor:pointer;color:inherit}
 .btn.pri:disabled{opacity:.45;cursor:not-allowed}
 .hdr-actions{display:flex;gap:8px}
 h1{font:600 clamp(28px,4.4vw,40px)/1.1 Fraunces,Georgia,serif;letter-spacing:-.02em;margin:0 0 10px}
-.sub{color:var(--muted);max-width:62ch;margin:0 0 28px}
+.sub{color:var(--muted);max-width:68ch;margin:0 0 22px}
+.hero{padding:10px 0 8px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;color:var(--accent);font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px}
+.eyebrow::before{content:"";width:18px;height:2px;background:currentColor;border-radius:2px}
+.profile{display:grid;grid-template-columns:1fr minmax(280px,420px);gap:20px;align-items:center;margin:0 0 22px;padding:18px 20px}
+.profile h2{font-size:17px}
+.profile p{margin:3px 0 0;color:var(--muted);font-size:13px}
+.profile-edit{display:flex;gap:8px}
+.profile-edit input{min-width:0;flex:1;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font:inherit}
+.profile-note{font-size:12px;color:var(--muted);margin-top:5px}
+.profile-note.ok{color:var(--ok)}.profile-note.err{color:var(--bad)}
+.stepper{grid-template-columns:repeat(4,1fr)}
+.step{min-width:0}
+.step:disabled{cursor:default;opacity:.72}
+.step.cur:disabled{opacity:1}
+.stepper .step:not(:disabled){cursor:pointer}
+.stepper .step:not(:disabled):hover{border-color:var(--accent)}
+.workflow{display:grid;gap:12px;margin:20px 0}
+.phase{display:flex;gap:14px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.phase .n{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--neu);color:var(--muted);font-weight:700;font-size:12px}
+.phase b{display:block;font-size:14px}
+.phase small{display:block;color:var(--muted);margin-top:2px}
+.phase.done{border-color:var(--ok);background:var(--okbg)}
+.phase.done .n{background:var(--ok);color:#fff}
+.phase.active{border-color:var(--accent);background:var(--accent2)}
+.phase.active .n{background:var(--accent);color:var(--accent-ink)}
+.step-note{padding:14px 16px;border:1px solid var(--line);border-radius:12px;color:var(--muted);font-size:13px}
+.section-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
 /* stepper */
-.stepper{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:22px}
+.stepper{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:22px}
 .step{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;gap:12px;align-items:flex-start;position:relative}
 .step:hover{border-color:var(--muted)}
 .step .n{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:13px;background:var(--neu);color:var(--muted)}
@@ -43,7 +70,8 @@ h1{font:600 clamp(28px,4.4vw,40px)/1.1 Fraunces,Georgia,serif;letter-spacing:-.0
 .step.view::after{content:"";position:absolute;left:16px;right:16px;bottom:-1px;height:3px;border-radius:3px;background:var(--accent)}
 .spin{width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:r .8s linear infinite}
 @keyframes r{to{transform:rotate(360deg)}}
-@media(max-width:700px){.stepper{grid-template-columns:1fr}}
+@media(max-width:850px){.stepper{grid-template-columns:1fr 1fr}.profile{grid-template-columns:1fr}}
+@media(max-width:560px){.wrap{padding:18px 14px 56px}.stepper{grid-template-columns:1fr}.profile{padding:16px}.profile-edit{flex-direction:column}.profile-edit .btn{width:100%}}
 @media(prefers-reduced-motion:reduce){.spin{animation:none}}
 /* cards */
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px}
@@ -112,18 +140,29 @@ dialog input{width:100%;padding:10px 12px;border-radius:9px;border:1px solid var
   <div class="hdr-actions"><button class="btn" id="theme" aria-label="Toggle theme">Theme</button><button class="btn" id="openSettings">Settings</button></div>
 </header>
 
-<h1>From resume to sent application.</h1>
-<p class="sub">Upload your resume, approve each drafted application from your Gmail, then track every outcome in one log. Nothing is sent without your approval.</p>
+<div class="hero">
+  <div class="eyebrow">Your job search, organized</div>
+  <h1>From resume to sent application.</h1>
+  <p class="sub">Follow every stage of your search, review each application request in Gmail, and keep a clear record of every outcome. Nothing is sent to an employer without your approval.</p>
+</div>
+
+<section class="card profile" aria-label="Your profile">
+  <div><h2>Approval email</h2><p>We’ll send job-match approval requests to this address. You can update it any time.</p></div>
+  <div>
+    <div class="profile-edit"><input id="userEmail" type="email" autocomplete="email" placeholder="you@example.com" aria-label="Email for approval requests"><button class="btn pri" id="saveEmail">Save email</button></div>
+    <div class="profile-note" id="emailNote" aria-live="polite">Saved on this device and used for new resume uploads.</div>
+  </div>
+</section>
 
 <nav class="stepper" id="stepper">
-  <button class="step" data-p="1"><span class="n">1</span><span><b>Upload resume</b><small id="s1">Start a new search</small></span></button>
-  <button class="step" data-p="2"><span class="n">2</span><span><b>Approve in Gmail</b><small id="s2">Waiting for a run</small></span></button>
-  <button class="step" data-p="3"><span class="n">3</span><span><b>Application log</b><small id="s3">No results yet</small></span></button>
+  <button class="step" data-p="1"><span class="n">1</span><span><b>Upload resume</b><small id="s1">Ready to start</small></span></button>
+  <button class="step" data-p="2"><span class="n">2</span><span><b>Search &amp; prepare</b><small id="s2">Waiting for a resume</small></span></button>
+  <button class="step" data-p="3"><span class="n">3</span><span><b>Approve in Gmail</b><small id="s3">No requests yet</small></span></button>
+  <button class="step" data-p="4"><span class="n">4</span><span><b>Application log</b><small id="s4">No results yet</small></span></button>
 </nav>
 
 <section class="card panel" id="p1">
   <h2>Upload your resume</h2><p class="lead">We read your resume, search portals for roles that accept email applications, score each match and draft a cover letter.</p>
-  <div id="runBox"></div>
   <div class="drop" id="drop" tabindex="0" role="button"><b>Drop your resume PDF here</b><small>or click to browse &middot; PDF only, up to 10&nbsp;MB</small></div>
   <input type="file" id="fileInput" accept="application/pdf,.pdf" class="hide">
   <div class="file hide" id="fileRow"><div><div class="nm" id="fileName"></div><small id="fileSize"></small></div><button class="link" id="removeFile">Remove</button></div>
@@ -133,14 +172,23 @@ dialog input{width:100%;padding:10px 12px;border-radius:9px;border:1px solid var
 </section>
 
 <section class="card panel" id="p2">
-  <h2>Approve in Gmail</h2><p class="lead">Each strong match arrives as an email titled <b>ApplyPilot: approve application…</b> Open it, review the cover letter and choose Approve or Decline.</p>
-  <div class="gm"><p><b>Approvals happen in your inbox.</b> Approved applications are emailed to the employer with your resume attached; declined ones are logged as skipped. Approval links expire after 48 hours.</p>
-    <a class="btn pri" target="_blank" rel="noopener" href="https://mail.google.com/mail/u/0/#search/subject%3A%22ApplyPilot%3A+approve%22">Open approval emails</a></div>
-  <div class="stats" id="aStats"></div>
-  <div class="list" id="aList"></div>
+  <h2>Search &amp; prepare</h2><p class="lead">We’ll show the latest status we can confirm from your run and refresh results automatically.</p>
+  <div id="runBox"></div>
+  <div class="workflow" id="workflow"></div>
+  <div class="step-note" id="workflowNote" aria-live="polite">Upload a resume to start your first job search.</div>
+  <div class="section-actions"><button class="btn" id="goApprovals">View Gmail approvals</button><button class="btn" id="goLog">Open application log</button></div>
 </section>
 
 <section class="card panel" id="p3">
+  <h2>Approve in Gmail</h2><p class="lead">When a suitable match is ready, the n8n workflow sends an approval email through its configured Gmail connection. The frontend submits your resume and email address; it does not send or verify email delivery.</p>
+  <div class="gm"><p><b>Check this inbox:</b> <strong id="approvalEmail">your saved email</strong>. A successful upload only confirms n8n accepted your submission, not that Gmail delivered an approval email. Check Inbox and Spam. Approved applications go to the employer with your resume attached; declined ones are logged as skipped. Approval links expire after 48 hours.</p>
+    <a class="btn pri" id="gmailLink" target="_blank" rel="noopener" href="https://mail.google.com/mail/u/0/#search/subject%3A%22ApplyPilot%3A+approve%22">Open approval emails</a></div>
+  <div class="stats" id="aStats"></div>
+  <div class="list" id="aList"></div>
+  <div class="step-note">Pending approval requests are actionable in Gmail. This list shows activity after the workflow records an outcome.</div>
+</section>
+
+<section class="card panel" id="p4">
   <h2>Application log</h2><p class="lead">Every job the workflow evaluated, with its score and outcome. Click a row for details.</p>
   <div class="stats" id="lStats"></div>
   <div class="tools"><input id="q" type="search" placeholder="Search company, role, email…"><select id="f"><option value="">All statuses</option><option value="sent">Sent</option><option value="wait">Awaiting approval</option><option value="skip">Skipped</option><option value="weak">Not sent</option><option value="err">Errors</option></select>
@@ -200,13 +248,15 @@ $("submitBtn").onclick=async()=>{
   const {uploadUrl}=cfg();
   if(!uploadUrl){say("err","Add your n8n upload webhook URL in Settings first.");return $("settings").showModal()}
   if(!file)return;
+  const userEmail=st.get("ap_email")||"";
+  if(!userEmail){say("err","Save your email address above before starting a search.");$("userEmail").focus();return}
   const b=$("submitBtn");b.disabled=true;b.textContent="Uploading…";say("","");
   try{
-    const fd=new FormData();fd.append("resume",file,file.name);
+    const fd=new FormData();fd.append("resume",file,file.name);fd.append("email",userEmail);
     const res=await fetch(uploadUrl,{method:"POST",body:fd});
     if(!res.ok)throw new Error("n8n answered "+res.status+". Is the workflow active and the URL the production one?");
-    st.set("ap_run",JSON.stringify({t:Date.now(),base:rows.length,name:file.name}));
-    clearFile();say("ok","Resume received. The search is running and can take several minutes.");
+    st.set("ap_run",JSON.stringify({t:Date.now(),base:rows.length,name:file.name,email:userEmail}));
+    clearFile();say("ok","n8n accepted your resume and email address. Approval emails are sent by the workflow when matches are ready; this does not confirm delivery. Check your saved inbox and Spam.");
     await loadLog();startPolling();show(2);
   }catch(err){say("err",err instanceof TypeError?"Could not reach n8n. Check the URL and that CORS is allowed on the webhook.":err.message);b.disabled=!file}
   finally{b.textContent="Start job search"}
@@ -231,27 +281,44 @@ function stat(n,l){const d=el("div","stat");d.append(el("b","",n),el("small","",
 function counts(list){const c={sent:0,wait:0,skip:0,weak:0,err:0};list.forEach(r=>c[kind(r.status)]++);return c}
 function render(){
   const rn=run(),fresh=rn?rows.slice(rn.base):[],c=counts(fresh),all=counts(rows);
-  const waiting=!!rn&&fresh.length===0;
+  const searching=!!rn&&fresh.length===0,awaiting=c.wait>0;
+  const activeStage=!rn?0:searching?1:awaiting?2:3;
   /* stepper */
   const S=document.querySelectorAll(".step");
-  S.forEach((s,i)=>s.classList.remove("done","cur","view"));S[view-1].classList.add("view");
+  S.forEach((s,i)=>{s.classList.remove("done","cur","view");if(i<activeStage)s.classList.add("done");if(i===activeStage)s.classList.add("cur")});
+  S[view-1].classList.add("view");
   const ns=[...S].map(s=>s.querySelector(".n"));ns.forEach((n,i)=>n.textContent=i+1);
-  if(!rn){S[0].classList.add("cur");$("s1").textContent="Start a new search";$("s2").textContent="Waiting for a run";}
-  else{S[0].classList.add("done");ns[0].textContent="✓";$("s1").textContent=rn.name||"Resume uploaded";
-    if(waiting){S[1].classList.add("cur");ns[1].replaceChildren(el("span","spin"));$("s2").textContent="Searching & drafting · "+ago(Date.now()-rn.t)}
-    else{S[1].classList.add("cur");$("s2").textContent=(c.wait?c.wait+" awaiting you · ":"")+(c.sent+c.skip)+" decided"}}
-  if(rows.length){if(rn&&!waiting&&!c.wait&&c.sent+c.skip>0){S[1].classList.remove("cur");S[1].classList.add("done");ns[1].textContent="✓";S[2].classList.add("cur")}}
-  $("s3").textContent=!logOk?"Add results URL in Settings":rows.length?rows.length+" jobs · "+all.sent+" sent":"No results yet";
+  if(rn){ns[0].textContent="✓";$("s1").textContent=rn.name||"Resume uploaded"}
+  else $("s1").textContent="Ready to start";
+  $("s2").textContent=!rn?"Waiting for a resume":searching?"Waiting for n8n results":fresh.length+" result"+(fresh.length===1?"":"s")+" logged";
+  $("s3").textContent=awaiting?c.wait+" awaiting you":fresh.length?c.sent+c.skip+" reviewed":"No requests yet";
+  $("s4").textContent=!logOk?"Connect results in Settings":rows.length?rows.length+" jobs · "+all.sent+" sent":"No results yet";
+  const approvalEmail=rn&&rn.email||st.get("ap_email")||"";
+  $("approvalEmail").textContent=approvalEmail||"your saved email";
+  $("gmailLink").href=approvalEmail
+    ?"https://mail.google.com/mail/?authuser="+encodeURIComponent(approvalEmail)+"#search/subject%3A%22ApplyPilot%3A+approve%22"
+    :"https://mail.google.com/mail/u/0/#search/subject%3A%22ApplyPilot%3A+approve%22";
   /* run box */
   const rb=$("runBox");rb.replaceChildren();
   if(rn){const d=el("div","run"),t=el("div");d.append(el("div","pulse"));
-    t.append(el("div","t",waiting?"Run in progress":"Run started"),el("small","",(rn.name||"Resume")+" · started "+ago(Date.now()-rn.t)+" ago · "+fresh.length+" new result"+(fresh.length===1?"":"s")));
-    d.append(t);const x=el("button","link","Clear");x.style.marginLeft="auto";x.onclick=()=>{st.del("ap_run");render()};d.append(x);rb.append(d)}
+    t.append(el("div","t",searching?"Submitted to n8n · waiting for workflow results":"Latest run"),el("small","",(rn.name||"Resume")+" · approval email: "+(rn.email||"not set")+" · started "+ago(Date.now()-rn.t)+" ago · "+fresh.length+" new result"+(fresh.length===1?"":"s")));
+    d.append(t);rb.append(d)}
+  const wf=$("workflow");wf.replaceChildren();
+  const phases=[
+    ["Resume received",rn?"Your PDF and approval email were sent to the n8n upload webhook.":"Upload a PDF and save your approval email to begin.",!!rn],
+    ["Search & prepare",searching?"Waiting for the workflow to return its first logged result.":fresh.length?"New results are appearing in your application log.":"Starts after resume upload.",!!rn&&!searching],
+    ["Review in Gmail",awaiting?c.wait+" request"+(c.wait===1?" is":"s are")+" awaiting your decision.":fresh.length?"Review and approve requests from your Gmail inbox.":"When matches are ready, n8n sends requests to the email saved for this run.",awaiting||c.sent+c.skip>0],
+    ["Application log",fresh.length?fresh.length+" result"+(fresh.length===1?"":"s")+" recorded for this run.":"Outcomes appear here after they are recorded.",fresh.length>0]
+  ];
+  phases.forEach((p,i)=>{const d=el("div","phase"+(p[2]?" done":i===activeStage?" active":"")),n=el("span","n",p[2]?"✓":i+1),copy=el("div");copy.append(el("b","",p[0]),el("small","",p[1]));d.append(n,copy);wf.append(d)});
+  $("workflowNote").textContent=rn
+    ?"This page receives completed log entries, not live n8n events or Gmail delivery receipts. A successful upload means n8n accepted your submission; it does not confirm an approval email was sent or delivered. Check the saved address's Inbox and Spam."
+    :"Your run status will appear here after you upload a resume.";
   /* approvals */
-  const aS=$("aStats");aS.replaceChildren(stat(waiting?"…":c.wait,"Awaiting approval"),stat(c.sent,"Approved & sent"),stat(c.skip,"Declined"),stat(c.weak+c.err,"Not sent / errors"));
+  const aS=$("aStats");aS.replaceChildren(stat(searching?"…":c.wait,"Awaiting approval"),stat(c.sent,"Approved & sent"),stat(c.skip,"Declined"),stat(c.weak+c.err,"Not sent / errors"));
   const L=$("aList");L.replaceChildren();
   const src=rn?fresh:rows.slice(-10);
-  if(!src.length)L.append(el("div","empty",!rn?"Upload a resume to start. Results from your current run will appear here.":waiting?"The workflow is still reading your resume and searching job portals. Approval emails will start arriving in Gmail shortly.":""));
+  if(!src.length)L.append(el("div","empty",!rn?"Upload a resume to start. Results from your current run will appear here.":searching?"The workflow has accepted your resume. Search and preparation can take several minutes; check Gmail for any approval requests.":"No approval activity has been logged yet."));
   [...src].reverse().forEach(r=>{const n=Number(r.score)||0,it=el("div","item"),ring=el("div","ring");
     ring.style.setProperty("--s",n);ring.style.setProperty("--c",scoreColor(n));ring.append(el("span","",r.score===""||r.score==null?"–":n));
     const m=el("div");m.append(el("h3","",(r.company||"Unknown company")+(r.title?" · "+r.title:"")),el("p","",(r.hiring_email||"No contact email")+(r.location?" · "+r.location:"")));
@@ -280,12 +347,20 @@ function drawRows(){
     d.append(dc);tr.onclick=()=>d.classList.toggle("hide");B.append(tr,d)});
 }
 $("q").oninput=drawRows;$("f").onchange=drawRows;$("refresh").onclick=loadLog;
+$("goApprovals").onclick=()=>show(3);$("goLog").onclick=()=>show(4);
 $("csv").onclick=()=>{if(!rows.length)return;const k=Object.keys(rows[0]);
   const esc=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
   const blob=new Blob([[k.join(","),...rows.map(r=>k.map(x=>esc(r[x])).join(","))].join("\n")],{type:"text/csv"});
   const a=Object.assign(document.createElement("a"),{href:URL.createObjectURL(blob),download:"applypilot-log.csv"});a.click()};
 
 /* ---- settings & theme ---- */
+$("userEmail").value=st.get("ap_email")||"";
+$("saveEmail").onclick=()=>{
+  const value=$("userEmail").value.trim(),input=$("userEmail"),note=$("emailNote");
+  note.className="profile-note";
+  if(!value||!input.checkValidity()){note.classList.add("err");note.textContent="Enter a valid email address.";input.focus();return}
+  st.set("ap_email",value);note.classList.add("ok");note.textContent="Email saved. New approval requests will go to "+value+".";render();
+};
 $("openSettings").onclick=()=>{const c=cfg();$("uploadUrl").value=c.uploadUrl;$("resultsUrl").value=c.resultsUrl;$("settings").showModal()};
 $("cancelSettings").onclick=()=>$("settings").close();
 $("saveSettings").onclick=()=>{st.set("ap_upload",$("uploadUrl").value.trim());st.set("ap_results",$("resultsUrl").value.trim());$("settings").close();loadLog()};

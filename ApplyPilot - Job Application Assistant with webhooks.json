@@ -352,7 +352,7 @@
     {
       "parameters": {
         "operation": "sendAndWait",
-        "sendTo": "thejunaidali21@gmail.com",
+        "sendTo": "={{ $('Upload Resume Form').first().json.body.email }}",
         "subject": "=ApplyPilot: approve application to {{ $json.company }} ({{ $json.score }}/100)",
         "message": "=Job: {{ $json.title }} at {{ $json.company }} ({{ $json.location }})\nScore: {{ $json.score }}/100\nWhy: {{ $json.score_reasons }}\nMatched: {{ $json.matched_skills }}\nMissing: {{ $json.missing_skills }}\nJob link: {{ $json.apply_url }}\n\nIf you approve, this goes to {{ $json.hiring_email }} with your resume PDF attached:\n\nSubject: {{ $json.email_subject }}\n\n{{ $json.cover_letter }}",
         "approvalOptions": {
