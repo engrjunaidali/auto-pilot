@@ -30,17 +30,40 @@ body{font-family:Inter,system-ui,sans-serif;background:var(--bs-tertiary-bg);min
 .form-control,.form-select{border-radius:.65rem;padding:.6rem .85rem}
 .run{display:none}.run.on{display:block}
 .run{border-radius:.9rem;padding:1rem}
-.steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:start;overflow:visible;padding:14px 0 2px;gap:0}
-.step{min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center;position:relative;padding:0 2px}
-.step:not(:last-child)::after{content:"";position:absolute;z-index:0;top:15px;left:calc(50% + 15px);width:calc(100% - 30px);height:3px;border-radius:3px;background:var(--bs-border-color)}
-.step.done:not(:last-child)::after{background:var(--bs-primary)}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;overflow:visible;padding:12px 0 2px;gap:10px}
+.step{min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center;position:relative;padding:10px 6px;border:1px solid var(--bs-border-color);border-radius:.85rem;background:var(--bs-body-bg);transition:border-color .2s,background-color .2s,box-shadow .2s}
+.step.done{background:var(--bs-success-bg-subtle);border-color:var(--bs-success-border-subtle)}
+.step.active{background:var(--bs-primary-bg-subtle);border-color:var(--bs-primary);box-shadow:0 3px 0 var(--bs-primary)}
+.run-status-pulse{width:11px;height:11px;flex:none;border-radius:50%;background:var(--bs-primary);box-shadow:0 0 0 0 rgba(37,99,235,.45);animation:statusPulse 1.6s ease-out infinite}
+.run.is-complete .run-status-pulse{display:none}
 .sdot{width:32px;height:32px;flex:0 0 32px;border-radius:50%;border:2px solid var(--bs-border-color);background:var(--bs-body-bg);display:grid;place-items:center;font-weight:700;font-size:.78rem;margin-bottom:8px;position:relative;z-index:1;color:var(--bs-secondary-color);box-shadow:0 0 0 4px var(--bs-primary-bg-subtle)}
+.sdot svg{width:16px;height:16px;flex:none}
 .step.done .sdot{background:var(--bs-primary);border-color:var(--bs-primary);color:#fff;box-shadow:0 0 0 4px var(--bs-primary-bg-subtle)}
 .step.active .sdot{border-color:var(--bs-primary);background:var(--bs-primary-bg-subtle);color:var(--bs-primary);animation:pl 1.6s infinite}
+.step.active .sdot svg{width:20px;height:20px;overflow:visible}
+.step.active .spin-slow{transform-origin:center;animation:stepSpin 7s linear infinite}
+.step.active .spin-reverse{transform-origin:center;animation:stepSpinReverse 4.5s linear infinite}
+.step.active .pulse-core{transform-origin:center;animation:stepPulse 1.5s ease-in-out infinite}
+.step.active .sonar-wave{transform-origin:center;animation:stepSonar 2s cubic-bezier(0,0,.2,1) infinite}
+.step.active .sonar-wave-delay{transform-origin:center;animation:stepSonar 2s cubic-bezier(0,0,.2,1) 1s infinite}
+.step.active .pendulum{transform-origin:12px 4px;animation:stepSwing 2s ease-in-out infinite}
+.step.active .eq-bar-1{transform-origin:bottom;animation:stepBounce .9s ease-in-out infinite}
+.step.active .eq-bar-2{transform-origin:bottom;animation:stepBounce .9s ease-in-out .2s infinite}
+.step.active .eq-bar-3{transform-origin:bottom;animation:stepBounce .9s ease-in-out .4s infinite}
 .step small{display:block;max-width:100%;min-height:2.4em;font-size:.64rem;line-height:1.3;font-weight:600;color:var(--bs-secondary-color);overflow-wrap:anywhere}
 .step.done small,.step.active small{color:var(--bs-body-color)}
-@media(max-width:575.98px){.run{padding:.8rem}.steps{padding-top:12px}.step{padding:0 1px}.sdot{width:28px;height:28px;flex-basis:28px;font-size:.72rem}.step:not(:last-child)::after{top:13px;left:calc(50% + 13px);width:calc(100% - 26px)}.step small{font-size:.58rem;line-height:1.25}}
+.step-state{font-size:.58rem;font-weight:600;letter-spacing:.025em;color:var(--bs-secondary-color)}
+.step.done .step-state{color:var(--bs-success)}
+.step.active .step-state{color:var(--bs-primary)}
+@media(max-width:575.98px){.run{padding:.8rem}.steps{padding-top:12px;gap:7px}.step{padding:9px 4px}.sdot{width:28px;height:28px;flex-basis:28px;font-size:.72rem}.step small{font-size:.58rem;line-height:1.25}}
 @keyframes pl{0%{box-shadow:0 0 0 0 rgba(37,99,235,.5)}70%{box-shadow:0 0 0 9px transparent}}
+@keyframes statusPulse{70%{box-shadow:0 0 0 8px transparent}100%{box-shadow:0 0 0 0 transparent}}
+@keyframes stepSpin{to{transform:rotate(360deg)}}
+@keyframes stepSpinReverse{to{transform:rotate(-360deg)}}
+@keyframes stepPulse{0%,100%{transform:scale(.88);opacity:.75}50%{transform:scale(1.12);opacity:1}}
+@keyframes stepSonar{0%{transform:scale(.5);opacity:.85}100%{transform:scale(1.45);opacity:0}}
+@keyframes stepSwing{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(14deg)}}
+@keyframes stepBounce{0%,100%{transform:scaleY(.45)}50%{transform:scaleY(1)}}
 .hero{background-size:200% 200%;animation:grad 12s ease infinite}
 @keyframes grad{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
 .hero-art{position:relative;height:220px}
@@ -69,8 +92,21 @@ body{font-family:Inter,system-ui,sans-serif;background:var(--bs-tertiary-bg);min
 .btn-shine::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg);animation:shine 3.5s ease-in-out infinite}
 @keyframes shine{0%,60%{left:-60%}100%{left:130%}}
 .empty-art{width:140px;height:110px;opacity:.9}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-@media(prefers-reduced-motion:reduce){.step.active .sdot{animation:none}.result:hover{transform:none}}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .run:not(.is-complete) .run-status-pulse{animation:statusPulse 1.6s ease-out infinite!important}
+  .step.active .sdot{animation:pl 1.6s infinite!important}
+  .step.active .spin-slow{animation:stepSpin 7s linear infinite!important}
+  .step.active .spin-reverse{animation:stepSpinReverse 4.5s linear infinite!important}
+  .step.active .pulse-core{animation:stepPulse 1.5s ease-in-out infinite!important}
+  .step.active .sonar-wave{animation:stepSonar 2s cubic-bezier(0,0,.2,1) infinite!important}
+  .step.active .sonar-wave-delay{animation:stepSonar 2s cubic-bezier(0,0,.2,1) 1s infinite!important}
+  .step.active .pendulum{animation:stepSwing 2s ease-in-out infinite!important}
+  .step.active .eq-bar-1{animation:stepBounce .9s ease-in-out infinite!important}
+  .step.active .eq-bar-2{animation:stepBounce .9s ease-in-out .2s infinite!important}
+  .step.active .eq-bar-3{animation:stepBounce .9s ease-in-out .4s infinite!important}
+  .result:hover{transform:none}
+}
 iframe.cv{width:100%;height:420px;background:#fff;border-radius:.75rem}
 </style>
 </head>
@@ -177,7 +213,7 @@ iframe.cv{width:100%;height:420px;background:#fff;border-radius:.75rem}
       <div class="col-lg-5">
         <div class="card p-4 sticky-lg-top" style="top:90px">
           <h5 class="fw-bold mb-3">Upload resume</h5>
-          <div class="run alert alert-primary" id="jobRun"><div class="fw-semibold d-flex align-items-center gap-2"><span class="spinner-grow spinner-grow-sm"></span><span id="jobRunLabel">Working…</span></div><div class="steps" id="jobSteps"></div></div>
+          <div class="run alert alert-primary" id="jobRun"><div class="run-status fw-semibold d-flex align-items-center gap-2"><span class="run-status-pulse" aria-hidden="true"></span><span id="jobRunLabel">Working…</span></div><div class="steps" id="jobSteps"></div></div>
           <form id="jobForm" onsubmit="submitJobSearch(event)">
             <div class="mb-3"><label class="form-label fw-semibold small" for="jobUserEmail">Your email (for Gmail approval) *</label>
               <div class="input-group"><span class="input-group-text"><i class="bi bi-envelope"></i></span><input type="email" class="form-control" id="jobUserEmail" required placeholder="candidate@gmail.com"></div></div>
@@ -211,7 +247,7 @@ iframe.cv{width:100%;height:420px;background:#fff;border-radius:.75rem}
       <div class="col-lg-5">
         <div class="card p-4">
           <h5 class="fw-bold mb-3">Search preferences</h5>
-          <div class="run alert alert-primary" id="scholRun"><div class="fw-semibold d-flex align-items-center gap-2"><span class="spinner-grow spinner-grow-sm"></span><span id="scholRunLabel">Working…</span></div><div class="steps" id="scholSteps"></div></div>
+          <div class="run alert alert-primary" id="scholRun"><div class="run-status fw-semibold d-flex align-items-center gap-2"><span class="run-status-pulse" aria-hidden="true"></span><span id="scholRunLabel">Working…</span></div><div class="steps" id="scholSteps"></div></div>
           <form id="scholarshipForm" onsubmit="submitScholarshipSearch(event)">
             <div class="mb-3"><label class="form-label fw-semibold small" for="scholUserEmail">Your email (for Gmail approval) *</label>
               <div class="input-group"><span class="input-group-text"><i class="bi bi-envelope"></i></span><input type="email" class="form-control" id="scholUserEmail" required placeholder="student@gmail.com"></div></div>
@@ -250,7 +286,7 @@ iframe.cv{width:100%;height:420px;background:#fff;border-radius:.75rem}
       <div class="col-lg-5">
         <div class="card p-4">
           <h5 class="fw-bold mb-3">Professor discovery &amp; CV alignment</h5>
-          <div class="run alert alert-primary" id="profRun"><div class="fw-semibold d-flex align-items-center gap-2"><span class="spinner-grow spinner-grow-sm"></span><span id="profRunLabel">Working…</span></div><div class="steps" id="profSteps"></div></div>
+          <div class="run alert alert-primary" id="profRun"><div class="run-status fw-semibold d-flex align-items-center gap-2"><span class="run-status-pulse" aria-hidden="true"></span><span id="profRunLabel">Working…</span></div><div class="steps" id="profSteps"></div></div>
           <form id="professorForm" onsubmit="submitProfessorSearch(event)">
             <div class="mb-3"><label class="form-label fw-semibold small" for="profUserEmail">Your email (for Gmail draft &amp; approval) *</label>
               <div class="input-group"><span class="input-group-text"><i class="bi bi-envelope"></i></span><input type="email" class="form-control" id="profUserEmail" required placeholder="researcher@gmail.com"></div></div>
@@ -361,6 +397,15 @@ const STEP_LABELS={
 };
 // rough elapsed-time thresholds (ms) for moving through the intermediate steps
 const STEP_THRESHOLDS=[15000,45000,150000,210000];
+const STEP_STATUSES=['Waiting','Processing','Thinking','Fathoming','Responding','Complete'];
+const STEP_ICONS=[
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9" stroke-opacity=".35" stroke-dasharray="3 3" class="spin-slow"/><g class="pendulum"><path d="M12 5v8"/><circle cx="12" cy="14" r="2" fill="currentColor"/></g></svg>',
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9" stroke-dasharray="14 8" class="spin-slow"/><circle cx="12" cy="12" r="5" stroke-dasharray="8 6" class="spin-reverse"/><circle cx="12" cy="12" r="2" fill="currentColor" class="pulse-core"/></svg>',
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 3 14.2 9.8 21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2L12 3Z" fill="currentColor" fill-opacity=".22" class="pulse-core"/><circle cx="18.5" cy="5.5" r="1.4" fill="currentColor" class="pulse-core"/></svg>',
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8" class="sonar-wave"/><circle cx="12" cy="12" r="8" class="sonar-wave-delay"/><circle cx="12" cy="12" r="3" fill="currentColor" class="pulse-core"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3" stroke-linecap="round" stroke-opacity=".6"/></svg>',
+  '<svg viewBox="0 0 24 24" fill="none"><rect x="4" y="6" width="3" height="12" rx="1.5" fill="currentColor" class="eq-bar-1"/><rect x="10.5" y="4" width="3" height="16" rx="1.5" fill="currentColor" class="eq-bar-2"/><rect x="17" y="7" width="3" height="10" rx="1.5" fill="currentColor" class="eq-bar-3"/></svg>',
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity=".16"/><polyline points="8.5 12.5 11 15 16 9.5"/></svg>'
+];
 
 function stepIndexFromElapsed(ms){
   let idx=1; // past "Submitted" almost immediately
@@ -369,10 +414,15 @@ function stepIndexFromElapsed(ms){
 }
 
 function renderSteps(container,labels,activeIdx){
+  if(container.dataset.activeIdx===String(activeIdx)) return;
+  container.dataset.activeIdx=String(activeIdx);
   container.innerHTML=labels.map((l,i)=>{
     const cls=i<activeIdx?'done':i===activeIdx?'active':'';
-    const dot=i<activeIdx?'✓':(i+1);
-    return `<div class="step ${cls}"><div class="sdot">${dot}</div><small>${l}</small></div>`;
+    const icon=i<activeIdx
+      ?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>'
+      :i===activeIdx?STEP_ICONS[i]:String(i+1);
+    const state=i<activeIdx?(i===labels.length-1?'Complete':'Done'):i===activeIdx?`${STEP_STATUSES[i]}...`:'Pending';
+    return `<div class="step ${cls}"><div class="sdot">${icon}</div><small>${l}</small><span class="step-state">${state}</span></div>`;
   }).join('');
 }
 
@@ -388,15 +438,34 @@ const DONE_HINT={
   scholarship:'Check Gmail for approval links on matches scoring 70+.',
   professor:'Open each match below to review the aligned CV and outreach, then approve or reject it.'
 };
-let pollTimer=null;
+let pollTimer=null,statusTimer=null;
 const allRunsDone=()=>TYPES.every(t=>!runs[t]||runs[t].done);
 
 function startRun(type,runId,email){
   runs[type]={runId,startTime:Date.now(),email,done:false};
-  $(RUN_UI[type].box).classList.add('on');
+  const box=$(RUN_UI[type].box);
+  const container=$(RUN_UI[type].steps);
+  delete container.dataset.activeIdx;
+  box.classList.add('on');
+  box.classList.remove('is-complete');
   tickRun(type);
   if(!pollTimer) pollTimer=setInterval(pollTick,8000);
+  if(!statusTimer) statusTimer=setInterval(()=>TYPES.forEach(t=>{if(runs[t]) tickRun(t)}),1000);
   pollTick();
+}
+
+function stopRun(type){
+  runs[type]=null;
+  $(RUN_UI[type].box).classList.remove('on','is-complete');
+  const container=$(RUN_UI[type].steps);
+  container.innerHTML='';
+  delete container.dataset.activeIdx;
+  if(allRunsDone()){
+    clearInterval(pollTimer);
+    pollTimer=null;
+    clearInterval(statusTimer);
+    statusTimer=null;
+  }
 }
 
 function tickRun(type){
@@ -408,11 +477,14 @@ function tickRun(type){
   if(r.done){
     renderSteps(container,labels,labels.length);
     label.textContent='Completed — results ready below';
+    $(RUN_UI[type].box).classList.add('is-complete');
     return;
   }
-  const idx=stepIndexFromElapsed(Date.now()-r.startTime);
+  const elapsedMs=Date.now()-r.startTime;
+  const idx=stepIndexFromElapsed(elapsedMs);
   renderSteps(container,labels,idx);
-  label.textContent=labels[idx]+'…';
+  $(RUN_UI[type].box).classList.remove('is-complete');
+  label.textContent=`${labels[idx]}… (${Math.floor(elapsedMs/1000)}s elapsed)`;
 }
 
 async function pollTick(){
@@ -430,6 +502,8 @@ async function pollTick(){
   if(allRunsDone()){
     clearInterval(pollTimer);
     pollTimer=null;
+    clearInterval(statusTimer);
+    statusTimer=null;
   }
 }
 
@@ -450,13 +524,14 @@ async function submitJobSearch(e){
   fd.append('preferred_location',$('jobLocation').value.trim());
   const btn=$('jobSubmitBtn');btn.disabled=true;btn.textContent='Uploading resume…';
   say('jobStatus','','');
+  $('jobEmailFilter').value=email;
+  startRun('job',runId,email);
   try{
     const res=await fetch(`${baseUrl}/applypilot-upload-cv`,{method:'POST',body:fd});
     if(!res.ok) throw new Error(`HTTP ${res.status}`);
-    $('jobEmailFilter').value=email;
     say('jobStatus','info',`Resume uploaded (session <code>${runId}</code>). The AI agent is searching live jobs…`);
-    startRun('job',runId,email);
   }catch(err){
+    stopRun('job');
     say('jobStatus','err',`Webhook request failed: ${err.message}. Verify your n8n workflow is Active and CORS is enabled (Settings tab).`);
   }finally{
     btn.disabled=false;btn.textContent='Run AI Job Matcher & CV Tailor';
@@ -482,13 +557,14 @@ async function submitScholarshipSearch(e){
   fd.append('keywords',$('scholKeywords').value.trim());
   const btn=$('scholSubmitBtn');btn.disabled=true;btn.textContent='Starting search…';
   say('scholStatus','','');
+  $('scholEmailFilter').value=email;
+  startRun('scholarship',runId,email);
   try{
     const res=await fetch(`${baseUrl}/applypilot-scholarship-find`,{method:'POST',body:fd});
     if(!res.ok) throw new Error(`HTTP ${res.status}`);
-    $('scholEmailFilter').value=email;
     say('scholStatus','info',`Scholarship search started (session <code>${runId}</code>). AI agents are verifying deadlines…`);
-    startRun('scholarship',runId,email);
   }catch(err){
+    stopRun('scholarship');
     say('scholStatus','err',`Webhook request failed: ${err.message}. Check your n8n URL and active status (Settings tab).`);
   }finally{
     btn.disabled=false;btn.textContent='Find & Score Scholarships';
@@ -512,13 +588,14 @@ async function submitProfessorSearch(e){
   fd.append('research_area',$('profResearchArea').value.trim());
   const btn=$('profSubmitBtn');btn.disabled=true;btn.textContent='Uploading CV & finding faculty…';
   say('profStatus','','');
+  $('profEmailFilter').value=email;
+  startRun('professor',runId,email);
   try{
     const res=await fetch(`${baseUrl}/applypilot-professor-find`,{method:'POST',body:fd});
     if(!res.ok) throw new Error(`HTTP ${res.status}`);
-    $('profEmailFilter').value=email;
     say('profStatus','info',`CV uploaded (session <code>${runId}</code>). The AI agent is finding professors in ${escapeHtml($('profRegion').value.trim())}…`);
-    startRun('professor',runId,email);
   }catch(err){
+    stopRun('professor');
     say('profStatus','err',`Webhook request failed: ${escapeHtml(err.message)}. Check your n8n URL and active status (Settings tab).`);
   }finally{
     btn.disabled=false;btn.textContent='Find Professors, Shortlist & Create Gmail Draft';
