@@ -274,7 +274,7 @@ iframe.cv{width:100%;height:380px;background:#fff;border-radius:10px;border:1px 
   <div class="modal">
     <div class="mhd">
       <div><h3 id="modalTitle">Tailored CV &amp; Email Draft</h3><p class="muted" id="modalSubtitle" style="margin:4px 0 0;font-size:12.5px"></p></div>
-      <div style="display:flex;gap:8px"><a id="openApprovalGmail" class="btn sm pri" href="#" target="_blank" rel="noopener" style="display:none">Approve Email</a><button class="btn sm" onclick="closeModal()">Close</button></div>
+      <div style="display:flex;gap:8px"><a id="openApprovalGmail" class="btn sm pri" href="#" target="_blank" rel="noopener" style="display:none">Create Draft in Gmail</a><button class="btn sm" onclick="closeModal()">Close</button></div>
     </div>
     <div class="mbody">
       <div id="approvalEmailSection">
@@ -285,7 +285,6 @@ iframe.cv{width:100%;height:380px;background:#fff;border-radius:10px;border:1px 
           <div id="approvalEmailBody" style="white-space:pre-wrap"></div>
         </div>
         <div id="approvalActions" style="display:flex;gap:8px;margin-top:12px">
-          <button class="btn pri" onclick="submitApprovalDecision('approve')">Approve &amp; Send</button>
           <button class="btn" onclick="submitApprovalDecision('reject')">Reject</button>
           <span id="approvalActionStatus" aria-live="polite"></span>
         </div>
@@ -296,6 +295,7 @@ iframe.cv{width:100%;height:380px;background:#fff;border-radius:10px;border:1px 
         <p style="margin:0 0 8px"><strong>Subject:</strong> <span id="modalSubject"></span></p>
         <div id="modalEmailBody" style="white-space:pre-wrap"></div>
       </div>
+      <p class="hint">Create Draft in Gmail opens a prefilled draft in your account. Review and send it from Gmail when you’re ready.</p>
       <h3 style="margin:18px 0 8px">ATS tailored CV preview</h3>
       <iframe id="modalCvFrame" class="cv"></iframe>
     </div>
@@ -707,11 +707,19 @@ function openModal(item){
     item.email_body||''
   ].join('\n');
   const gmailLink=$('openApprovalGmail');
-  if(item.approval_email_subject&&item.user_email){
-    const approvalId=item.approval_id?` "${item.approval_id}"`:'';
-    const query=`in:anywhere to:${item.user_email} subject:"${item.approval_email_subject}"${approvalId}`;
-    gmailLink.href=`https://mail.google.com/mail/?authuser=${encodeURIComponent(item.user_email)}#search/${encodeURIComponent(query)}`;
-    gmailLink.title=`Open this approval email in ${item.user_email}'s Gmail`;
+  if(item.user_email&&item.recipient_email&&item.email_subject&&item.email_body){
+    const body=String(item.email_body).replace(/\\n/g,'\n');
+    const params=new URLSearchParams({
+      authuser:item.user_email,
+      view:'cm',
+      fs:'1',
+      to:item.recipient_email,
+      su:item.email_subject,
+      body,
+      tf:'1'
+    });
+    gmailLink.href=`https://mail.google.com/mail/?${params.toString()}`;
+    gmailLink.title=`Create a Gmail draft to ${item.recipient_email} in ${item.user_email}'s account`;
     gmailLink.style.display='inline-flex';
   }else{
     gmailLink.removeAttribute('href');
@@ -741,7 +749,7 @@ async function submitApprovalDecision(decision){
     });
     if(!res.ok) throw new Error(`HTTP ${res.status}`);
     await fetchResults(false);
-    $('approvalActionStatus').textContent=decision==='approve'?'Approved and sent.':'Rejected.';
+    $('approvalActionStatus').textContent='Rejected.';
     $('approvalActions').style.display='none';
     const latest=allRecords.find(record=>record.approval_id===currentModalRecord.approval_id);
     if(latest){

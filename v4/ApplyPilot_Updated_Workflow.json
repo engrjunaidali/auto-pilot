@@ -381,41 +381,6 @@
     },
     {
       "parameters": {
-        "sendTo": "={{ $json.recipient_email }}",
-        "subject": "={{ $json.email_subject }}",
-        "emailType": "text",
-        "message": "={{ $json.email_body }}",
-        "options": {
-          "appendAttribution": false,
-          "attachmentsUi": {
-            "attachmentsBinary": [
-              {
-                "property": "tailored_cv"
-              }
-            ]
-          },
-          "senderName": "={{ $json.candidate_name }}",
-          "replyTo": "={{ $json.user_email }}"
-        }
-      },
-      "id": "a4b02d10-aff4-474b-a74d-12caa1a04083",
-      "name": "Send Approved Outreach",
-      "type": "n8n-nodes-base.gmail",
-      "typeVersion": 2.2,
-      "position": [
-        656,
-        832
-      ],
-      "webhookId": "8b841162-64ba-479f-895d-8f465c92c55d",
-      "credentials": {
-        "gmailOAuth2": {
-          "id": "LO959xzfmbPfsCdv",
-          "name": "Gmail account"
-        }
-      }
-    },
-    {
-      "parameters": {
         "operation": "append",
         "documentId": {
           "__rl": true,
@@ -784,7 +749,7 @@
     {
       "parameters": {
         "mode": "runOnceForAllItems",
-        "jsCode": "const body = $('POST Approval Decision Webhook').first().json.body || {};\nconst approvalId = String(body.approval_id || '').trim();\nconst decision = String(body.decision || '').toLowerCase();\nif (!approvalId) throw new Error('Approval ID is required');\nif (!['approve', 'reject'].includes(decision)) throw new Error('Decision must be approve or reject');\nconst matches = $input.all().map(item => item.json).filter(record => String(record.approval_id || '') === approvalId);\nconst record = matches[matches.length - 1];\nif (!record) throw new Error('No matching approval record was found');\nif (!/awaiting approval/i.test(String(record.status || ''))) throw new Error('This approval has already been decided');\nif (decision === 'approve' && (!record.recipient_email || !record.email_subject || !record.email_body)) throw new Error('Approved outreach is missing recipient or email content');\nconst cv = String(record.tailored_cv_html || '');\nreturn [{ json: { ...record, decision }, binary: cv ? { tailored_cv: { data: Buffer.from(cv, 'utf8').toString('base64'), mimeType: 'text/html', fileName: 'Tailored_CV.html' } } : {} }];"
+        "jsCode": "const body = $('POST Approval Decision Webhook').first().json.body || {};\nconst approvalId = String(body.approval_id || '').trim();\nconst decision = String(body.decision || '').toLowerCase();\nif (!approvalId) throw new Error('Approval ID is required');\nif (decision !== 'reject') throw new Error('Use Create Draft in Gmail to prepare outreach in the user mailbox');\nconst matches = $input.all().map(item => item.json).filter(record => String(record.approval_id || '') === approvalId);\nconst record = matches[matches.length - 1];\nif (!record) throw new Error('No matching approval record was found');\nif (!/awaiting approval/i.test(String(record.status || ''))) throw new Error('This approval has already been decided');\nreturn [{ json: { ...record, decision }, binary: {} }];"
       },
       "id": "a9c7d10d-293b-4e8d-a8d2-05cc71971f64",
       "name": "Normalize Approval Decision",
@@ -797,40 +762,8 @@
     },
     {
       "parameters": {
-        "conditions": {
-          "conditions": [
-            {
-              "leftValue": "={{ $json.decision }}",
-              "rightValue": "approve",
-              "operator": {
-                "type": "string",
-                "operation": "equals"
-              }
-            }
-          ],
-          "combinator": "and",
-          "options": {
-            "caseSensitive": true,
-            "leftValue": "",
-            "typeValidation": "strict",
-            "version": 2
-          }
-        },
-        "options": {}
-      },
-      "id": "f8a8233d-5632-44d0-aecc-3a4d05e8cbdd",
-      "name": "Approval Decision Is Approve?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        656,
-        928
-      ]
-    },
-    {
-      "parameters": {
         "mode": "runOnceForEachItem",
-        "jsCode": "const record = $('Normalize Approval Decision').first().json;\nreturn { json: { ...record, datetime: new Date().toISOString(), status: record.decision === 'approve' ? 'Approved & Sent' : 'Rejected' }, binary: {} };"
+        "jsCode": "const record = $('Normalize Approval Decision').first().json;\nreturn { json: { ...record, datetime: new Date().toISOString(), status: 'Rejected' }, binary: {} };"
       },
       "id": "508d2277-6971-4d15-b39f-b307182c572d",
       "name": "Build Approval Status Record",
@@ -1059,17 +992,6 @@
         ]
       ]
     },
-    "Send Approved Outreach": {
-      "main": [
-        [
-          {
-            "node": "Build Approval Status Record",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "GET Unified Results Webhook": {
       "main": [
         [
@@ -1127,24 +1049,6 @@
     },
     "Normalize Approval Decision": {
       "main": [
-        [
-          {
-            "node": "Approval Decision Is Approve?",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Approval Decision Is Approve?": {
-      "main": [
-        [
-          {
-            "node": "Send Approved Outreach",
-            "type": "main",
-            "index": 0
-          }
-        ],
         [
           {
             "node": "Build Approval Status Record",
