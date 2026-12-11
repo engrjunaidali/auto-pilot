@@ -402,7 +402,7 @@
     {
       "parameters": {
         "mode": "runOnceForEachItem",
-        "jsCode": "const src = $('Build Payload & Tailored CV').item;\nreturn { json: src.json, binary: src.binary || {} };"
+        "jsCode": "const src = $('Build Payload & Tailored CV').item;\nconst sent = $json || {};\nreturn { json: { ...src.json, approval_gmail_thread_id: String(sent.threadId || sent.thread_id || '') }, binary: src.binary || {} };"
       },
       "id": "651da4b0-f31f-4b6d-9935-28406bcef72f",
       "name": "Restore Approval Record",
@@ -486,7 +486,8 @@
             "status": "={{ $json.status }}",
             "approval_id": "={{ $json.approval_id }}",
             "approval_email_subject": "={{ $json.approval_email_subject }}",
-            "approval_email_body": "={{ $json.approval_email_body }}"
+            "approval_email_body": "={{ $json.approval_email_body }}",
+            "approval_gmail_thread_id": "={{ $json.approval_gmail_thread_id }}"
           },
           "matchingColumns": [],
           "schema": [
@@ -693,6 +694,16 @@
             {
               "id": "approval_email_body",
               "displayName": "approval_email_body",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "approval_gmail_thread_id",
+              "displayName": "approval_gmail_thread_id",
               "required": false,
               "defaultMatch": false,
               "display": true,

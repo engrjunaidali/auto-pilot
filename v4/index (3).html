@@ -69,6 +69,7 @@ input[type=file]{padding:8px;font-size:12.5px}
 .run{display:none;gap:4px;background:var(--acc2);border-radius:12px;padding:14px 16px;margin-bottom:4px}
 .run.on{display:block}
 .run .rtitle{font-weight:700;font-size:13px;display:flex;align-items:center;gap:8px}
+.run .rdetail{color:var(--muted);font-size:12.5px;margin:6px 0 0 17px}
 .pulse{flex:none;width:9px;height:9px;border-radius:50%;background:var(--acc);animation:p2 1.6s infinite}@keyframes p2{70%{box-shadow:0 0 0 7px transparent}0%{box-shadow:0 0 0 0 var(--acc)}}
 /* result cards */
 .rgrid{display:grid;gap:14px}
@@ -128,7 +129,7 @@ iframe.cv{width:100%;height:380px;background:#fff;border-radius:10px;border:1px 
     <div class="grid g2">
       <div class="card">
         <div class="hd"><h2>Upload resume</h2></div>
-        <div class="run" id="jobRun"><div class="rtitle"><span class="pulse"></span> <span id="jobRunLabel">Working…</span></div><div class="steps" id="jobSteps"></div></div>
+        <div class="run" id="jobRun" role="status" aria-live="polite"><div class="rtitle"><span class="pulse"></span> <span id="jobRunLabel">Working…</span></div><p class="rdetail" id="jobRunDetail">Your job search is being processed.</p><div class="steps" id="jobSteps"></div></div>
         <form id="jobForm" onsubmit="submitJobSearch(event)">
           <label for="jobUserEmail">Your email (for Gmail approval) *</label>
           <input type="email" id="jobUserEmail" required placeholder="candidate@gmail.com">
@@ -158,7 +159,7 @@ iframe.cv{width:100%;height:380px;background:#fff;border-radius:10px;border:1px 
     <div class="grid g2">
       <div class="card">
         <div class="hd"><h2>Search preferences</h2></div>
-        <div class="run" id="scholRun"><div class="rtitle"><span class="pulse"></span> <span id="scholRunLabel">Working…</span></div><div class="steps" id="scholSteps"></div></div>
+        <div class="run" id="scholRun" role="status" aria-live="polite"><div class="rtitle"><span class="pulse"></span> <span id="scholRunLabel">Working…</span></div><p class="rdetail" id="scholRunDetail">Your scholarship search is being processed.</p><div class="steps" id="scholSteps"></div></div>
         <form id="scholarshipForm" onsubmit="submitScholarshipSearch(event)">
           <label for="scholUserEmail">Your email (for Gmail approval) *</label>
           <input type="email" id="scholUserEmail" required placeholder="student@gmail.com">
@@ -203,7 +204,7 @@ iframe.cv{width:100%;height:380px;background:#fff;border-radius:10px;border:1px 
     <div class="grid g2">
       <div class="card">
         <div class="hd"><h2>Professor discovery &amp; CV alignment</h2></div>
-        <div class="run" id="profRun"><div class="rtitle"><span class="pulse"></span> <span id="profRunLabel">Working…</span></div><div class="steps" id="profSteps"></div></div>
+        <div class="run" id="profRun" role="status" aria-live="polite"><div class="rtitle"><span class="pulse"></span> <span id="profRunLabel">Working…</span></div><p class="rdetail" id="profRunDetail">Your professor search is being processed.</p><div class="steps" id="profSteps"></div></div>
         <form id="professorForm" onsubmit="submitProfessorSearch(event)">
           <label for="profUserEmail">Your email (for Gmail draft &amp; approval) *</label>
           <input type="email" id="profUserEmail" required placeholder="researcher@gmail.com">
@@ -240,7 +241,7 @@ iframe.cv{width:100%;height:380px;background:#fff;border-radius:10px;border:1px 
     <div class="card" style="max-width:560px">
       <label for="baseUrlInput">n8n webhook base URL</label>
       <input id="baseUrlInput" type="url" placeholder="https://your-n8n-domain/webhook">
-      <div class="hint">Example: https://your-n8n-instance.com/webhook — activate the workflow, enable CORS, and add approval_id, approval_email_subject, and approval_email_body columns to the MasterLog sheet.</div>
+      <div class="hint">Example: https://your-n8n-instance.com/webhook — activate the workflow, enable CORS, and add approval_id, approval_email_subject, approval_email_body, and approval_gmail_thread_id columns to the MasterLog sheet.</div>
       <button class="btn pri" style="margin-top:14px" onclick="saveBaseUrl()">Save URL</button>
       <div id="settingsStatus" aria-live="polite"></div>
     </div>
@@ -263,6 +264,7 @@ iframe.cv{width:100%;height:380px;background:#fff;border-radius:10px;border:1px 
           <p style="margin:0 0 8px"><strong>Subject:</strong> <span id="approvalEmailSubject"></span></p>
           <div id="approvalEmailBody" style="white-space:pre-wrap"></div>
         </div>
+        <a id="openApprovalGmail" class="btn sm" href="#" target="_blank" rel="noopener" style="display:none;margin-top:10px">Open sent email in Gmail</a>
         <div id="approvalActions" style="display:flex;gap:8px;margin-top:12px">
           <button class="btn pri" onclick="submitApprovalDecision('approve')">Approve &amp; Send</button>
           <button class="btn" onclick="submitApprovalDecision('reject')">Reject</button>
@@ -309,6 +311,32 @@ const STEP_LABELS={
   scholarship:['Submitted','Parsing Request','AI Researching Scholarships','Scoring Eligibility','Gmail Approval & Logging','Completed'],
   professor:['Submitted','Parsing Resume','Finding Regional Faculty','Shortlisting & Aligning CV','Gmail Draft & Approval','Completed']
 };
+const STEP_DETAILS={
+  job:[
+    'We’ve received your resume and search preferences.',
+    'We’re extracting the relevant details from your resume.',
+    'We’re searching and checking current job listings.',
+    'We’re scoring matches and tailoring your CV.',
+    'We’re preparing approval emails and saving your results.',
+    'Your search is complete. Review your matches and approval emails.'
+  ],
+  scholarship:[
+    'We’ve received your scholarship search preferences.',
+    'We’re preparing your search criteria and any uploaded CV.',
+    'We’re checking current scholarships and funding opportunities.',
+    'We’re scoring eligibility and tailoring your outreach.',
+    'We’re preparing approval emails and saving your results.',
+    'Your search is complete. Review your matches and approval emails.'
+  ],
+  professor:[
+    'We’ve received your CV and professor search preferences.',
+    'We’re extracting research and experience details from your CV.',
+    'We’re finding and verifying faculty in your selected region.',
+    'We’re scoring research fit and tailoring your CV.',
+    'We’re preparing approval emails and saving your results.',
+    'Your search is complete. Review your matches and approval emails.'
+  ]
+};
 const STEP_THRESHOLDS=[10000,30000,90000,150000];
 
 function stepIndexFromElapsed(ms){
@@ -329,9 +357,9 @@ const runs={job:null,scholarship:null,professor:null};
 let pollTimer=null;
 
 const RUN_UI={
-  job:{box:'jobRun',steps:'jobSteps',label:'jobRunLabel',status:'jobStatus'},
-  scholarship:{box:'scholRun',steps:'scholSteps',label:'scholRunLabel',status:'scholStatus'},
-  professor:{box:'profRun',steps:'profSteps',label:'profRunLabel',status:'profStatus'}
+  job:{box:'jobRun',steps:'jobSteps',label:'jobRunLabel',detail:'jobRunDetail',status:'jobStatus'},
+  scholarship:{box:'scholRun',steps:'scholSteps',label:'scholRunLabel',detail:'scholRunDetail',status:'scholStatus'},
+  professor:{box:'profRun',steps:'profSteps',label:'profRunLabel',detail:'profRunDetail',status:'profStatus'}
 };
 
 function startRun(type,runId,email){
@@ -370,20 +398,26 @@ function tickRun(type){
   const labels=STEP_LABELS[type];
   const container=$(RUN_UI[type].steps);
   const label=$(RUN_UI[type].label);
+  const detail=$(RUN_UI[type].detail);
+  const elapsed=Math.floor((Date.now()-r.startTime)/1000);
+  const elapsedLabel=elapsed<60?`${elapsed}s elapsed`:`${Math.floor(elapsed/60)}m ${elapsed%60}s elapsed`;
   if(r.done&&r.failed){
     const idx=stepIndexFromElapsed(Date.now()-r.startTime);
     renderSteps(container,labels,idx);
     label.textContent=`Stopped during ${labels[idx]}`;
+    detail.textContent='The workflow returned an error. Check the message below and try again.';
     return;
   }
   if(r.done){
     renderSteps(container,labels,labels.length);
     label.textContent=r.failed?'Stopped — check the error below':'Completed — results ready below';
+    detail.textContent=STEP_DETAILS[type][labels.length-1];
     return;
   }
   const idx=stepIndexFromElapsed(Date.now()-r.startTime);
   renderSteps(container,labels,idx);
-  label.textContent=labels[idx]+'…';
+  label.textContent=`${labels[idx]}… (${elapsedLabel})`;
+  detail.textContent=STEP_DETAILS[type][idx];
 }
 
 async function pollTick(){
@@ -640,6 +674,14 @@ function openModal(item){
     '',
     item.email_body||''
   ].join('\n');
+  const gmailLink=$('openApprovalGmail');
+  if(item.approval_gmail_thread_id){
+    gmailLink.href=`https://mail.google.com/mail/u/0/#all/${encodeURIComponent(item.approval_gmail_thread_id)}`;
+    gmailLink.style.display='inline-flex';
+  }else{
+    gmailLink.removeAttribute('href');
+    gmailLink.style.display='none';
+  }
   $('modalRecipient').textContent=item.recipient_email||'No email found';
   $('modalSubject').textContent=item.email_subject||'';
   $('modalEmailBody').textContent=item.email_body||'';
