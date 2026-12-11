@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ApplyPilot — Modern Agentic Thinking & Process UI</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --card-bg: #0d1322;
+      --panel-bg: rgba(17, 25, 45, 0.78);
+      --border: rgba(148, 163, 184, 0.14);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --accent-blue: #3b82f6;
+      --accent-indigo: #6366f1;
+      --accent-violet: #a855f7;
+      --accent-cyan: #06b6d4;
+      --accent-emerald: #10b981;
+      --accent-amber: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 15% 20%, rgba(59, 130, 246, 0.14), transparent 40%),
+        radial-gradient(circle at 85% 80%, rgba(168, 85, 247, 0.14), transparent 40%),
+        var(--bg);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 16px;
+    }
+
+    .shell {
+      width: 100%;
+      max-width: 720px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.65);
+    }
+
+    /* Top Bar & State Switcher */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .brand-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+    }
+
+    .brand-tag svg {
+      color: var(--accent-blue);
+    }
+
+    .state-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .pill-btn {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .pill-btn:hover {
+      color: #fff;
+      border-color: rgba(99, 102, 241, 0.5);
+      background: rgba(99, 102, 241, 0.12);
+    }
+
+    .pill-btn.active {
+      color: #fff;
+      background: linear-gradient(135deg, var(--accent-blue), var(--accent-indigo));
+      border-color: transparent;
+      box-shadow: 0 4px 14px rgba(59, 130, 246, 0.4);
+    }
+
+    /* Animated Iridescent Border Container */
+    .aura-frame {
+      position: relative;
+      border-radius: 20px;
+      padding: 1.5px;
+      background: linear-gradient(125deg, #3b82f6, #8b5cf6, #06b6d4, #3b82f6);
+      background-size: 300% 300%;
+      animation: gradientFlow 5s ease infinite;
+    }
+
+    .aura-frame.is-complete {
+      background: linear-gradient(125deg, #10b981, #06b6d4, #34d399);
+      animation: none;
+    }
+
+    .agent-panel {
+      background: #0b1120;
+      border-radius: 18.5px;
+      padding: 22px;
+      backdrop-filter: blur(16px);
+    }
+
+    /* Hero Active Cognition Row */
+    .cognition-header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    /* Animated Logo Orb */
+    .logo-orb {
+      position: relative;
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: radial-gradient(circle at 30% 30%, rgba(59, 130, 246, 0.28), rgba(99, 102, 241, 0.08));
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      overflow: visible;
+    }
+
+    .logo-orb::before {
+      content: "";
+      position: absolute;
+      inset: -4px;
+      border-radius: 19px;
+      border: 1.5px solid var(--orb-color, #6366f1);
+      opacity: 0.45;
+      animation: orbHalo 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
+
+    .aura-frame.is-complete .logo-orb::before {
+      animation: none;
+      opacity: 0.25;
+    }
+
+    .cognition-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .phase-badge-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .phase-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--orb-color, #60a5fa);
+    }
+
+    .timer-chip {
+      font-size: 0.75rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-secondary);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .shimmer-headline {
+      font-size: 1.08rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      background: linear-gradient(
+        90deg,
+        #f8fafc 0%,
+        #f8fafc 38%,
+        #7dd3fc 50%,
+        #f8fafc 62%,
+        #f8fafc 100%
+      );
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: textShimmer 2.6s linear infinite;
+    }
+
+    .aura-frame.is-complete .shimmer-headline {
+      background: none;
+      -webkit-text-fill-color: #ecfdf5;
+      animation: none;
+    }
+
+    .thought-stream {
+      margin-top: 4px;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      line-height: 1.45;
+      min-height: 22px;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .thought-stream.fade-swap {
+      opacity: 0;
+      transform: translateY(3px);
+    }
+
+    /* Pipeline Step Cards */
+    .pipeline-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-top: 18px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    .stage-card {
+      position: relative;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      border-radius: 13px;
+      padding: 11px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 7px;
+      transition: all 0.3s ease;
+      overflow: hidden;
+    }
+
+    .stage-card.is-done {
+      background: rgba(16, 185, 129, 0.08);
+      border-color: rgba(16, 185, 129, 0.28);
+    }
+
+    .stage-card.is-active {
+      background: rgba(59, 130, 246, 0.14);
+      border-color: rgba(96, 165, 250, 0.55);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px -8px rgba(59, 130, 246, 0.5);
+    }
+
+    /* Bottom progress bar inside active stage card */
+    .stage-card.is-active::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 2.5px;
+      background: linear-gradient(90deg, #3b82f6, #a855f7, #06b6d4);
+      background-size: 200% 100%;
+      animation: gradientFlow 1.8s linear infinite;
+    }
+
+    .stage-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-secondary);
+    }
+
+    .stage-card.is-done .stage-icon {
+      background: rgba(16, 185, 129, 0.2);
+      color: #34d399;
+    }
+
+    .stage-card.is-active .stage-icon {
+      background: rgba(59, 130, 246, 0.25);
+      color: #93c5fd;
+    }
+
+    .stage-name {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      line-height: 1.2;
+    }
+
+    .stage-card.is-done .stage-name {
+      color: #a7f3d0;
+    }
+
+    .stage-card.is-active .stage-name {
+      color: #ffffff;
+    }
+
+    .stage-state {
+      font-size: 0.64rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      color: #64748b;
+    }
+
+    .stage-card.is-done .stage-state {
+      color: #34d399;
+    }
+
+    .stage-card.is-active .stage-state {
+      color: #60a5fa;
+    }
+
+    /* Custom SVG Logo Keyframe Animations */
+    .spin-slow {
+      transform-origin: center;
+      animation: spin 7s linear infinite;
+    }
+
+    .spin-reverse {
+      transform-origin: center;
+      animation: spinRev 4.5s linear infinite;
+    }
+
+    .pulse-core {
+      transform-origin: center;
+      animation: coreBeat 1.5s ease-in-out infinite;
+    }
+
+    .sonar-wave {
+      transform-origin: center;
+      animation: sonarPing 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+    }
+
+    .sonar-wave-delay {
+      transform-origin: center;
+      animation: sonarPing 2s cubic-bezier(0, 0, 0.2, 1) 1s infinite;
+    }
+
+    .eq-bar-1 { animation: eqBounce 0.9s ease-in-out infinite; transform-origin: bottom; }
+    .eq-bar-2 { animation: eqBounce 0.9s ease-in-out 0.2s infinite; transform-origin: bottom; }
+    .eq-bar-3 { animation: eqBounce 0.9s ease-in-out 0.4s infinite; transform-origin: bottom; }
+
+    .pendulum {
+      transform-origin: 12px 4px;
+      animation: swing 2s ease-in-out infinite;
+    }
+
+    @keyframes gradientFlow {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    @keyframes orbHalo {
+      0% { transform: scale(0.96); opacity: 0.6; }
+      70% { transform: scale(1.18); opacity: 0; }
+      100% { transform: scale(1.18); opacity: 0; }
+    }
+
+    @keyframes textShimmer {
+      0% { background-position: 200% center; }
+      100% { background-position: -200% center; }
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes spinRev {
+      to { transform: rotate(-360deg); }
+    }
+
+    @keyframes coreBeat {
+      0%, 100% { transform: scale(0.88); opacity: 0.75; }
+      50% { transform: scale(1.12); opacity: 1; }
+    }
+
+    @keyframes sonarPing {
+      0% { transform: scale(0.5); opacity: 0.85; }
+      100% { transform: scale(1.45); opacity: 0; }
+    }
+
+    @keyframes eqBounce {
+      0%, 100% { transform: scaleY(0.45); }
+      50% { transform: scaleY(1); }
+    }
+
+    @keyframes swing {
+      0%, 100% { transform: rotate(-14deg); }
+      50% { transform: rotate(14deg); }
+    }
+
+    @media (max-width: 600px) {
+      .pipeline-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="top-bar">
+      <div class="brand-tag">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+          <path d="M12 2L3 20h4.2l1.9-4h5.8l1.9 4H21L12 2zm-1.4 10.5L12 9.4l1.4 3.1h-2.8z" fill="currentColor"/>
+        </svg>
+        ApplyPilot Agent Runtime
+      </div>
+
+      <!-- Click any state below to preview its animated logo & behavior -->
+      <div class="state-pills" id="statePills">
+        <button class="pill-btn" data-state="waiting">Waiting</button>
+        <button class="pill-btn" data-state="processing">Processing</button>
+        <button class="pill-btn" data-state="thinking">Thinking</button>
+        <button class="pill-btn active" data-state="fathoming">Fathoming</button>
+        <button class="pill-btn" data-state="responding">Responding</button>
+        <button class="pill-btn" data-state="complete">Complete</button>
+      </div>
+    </div>
+
+    <div class="aura-frame" id="auraFrame">
+      <div class="agent-panel">
+        <div class="cognition-header">
+          <div class="logo-orb" id="logoOrb"></div>
+
+          <div class="cognition-meta">
+            <div class="phase-badge-row">
+              <span class="phase-chip" id="phaseChip">FATHOMING RESEARCH FIT</span>
+              <span class="timer-chip" id="timerChip">57s</span>
+            </div>
+            <div class="shimmer-headline" id="headline">
+              Fathoming deep faculty &amp; lab alignment...
+            </div>
+            <p class="thought-stream" id="thoughtStream">
+              Cross-referencing your RAG &amp; Agentic AI publications against regional lab grants...
+            </p>
+          </div>
+        </div>
+
+        <!-- 5-Stage Visual Pipeline -->
+        <div class="pipeline-grid" id="pipelineGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Custom animated SVG logos for each AI cognitive state
+    const LOGOS = {
+      waiting: `
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="1.8" stroke-linecap="round">
+          <circle cx="12" cy="12" r="9" stroke-opacity="0.35" stroke-dasharray="3 3" class="spin-slow"/>
+          <g class="pendulum">
+            <line x1="12" y1="5" x2="12" y2="13" />
+            <circle cx="12" cy="14" r="2" fill="#f59e0b"/>
+          </g>
+        </svg>
+      `,
+      processing: `
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#06b6d4" stroke-width="1.8" stroke-linecap="round">
+          <circle cx="12" cy="12" r="9" stroke-dasharray="14 8" class="spin-slow"/>
+          <circle cx="12" cy="12" r="5" stroke-dasharray="8 6" class="spin-reverse" stroke="#38bdf8"/>
+          <circle cx="12" cy="12" r="2" fill="#06b6d4" class="pulse-core"/>
+        </svg>
+      `,
+      thinking: `
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="1.7" stroke-linecap="round">
+          <path d="M12 3L14.2 9.8L21 12L14.2 14.2L12 21L9.8 14.2L3 12L9.8 9.8L12 3Z" fill="rgba(139,92,246,0.22)" class="pulse-core"/>
+          <circle cx="18.5" cy="5.5" r="1.4" fill="#c084fc" class="pulse-core"/>
+          <circle cx="5.5" cy="18.5" r="1.1" fill="#818cf8" class="pulse-core"/>
+        </svg>
+      `,
+      fathoming: `
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="1.7">
+          <circle cx="12" cy="12" r="8" class="sonar-wave" stroke="#60a5fa"/>
+          <circle cx="12" cy="12" r="8" class="sonar-wave-delay" stroke="#818cf8"/>
+          <circle cx="12" cy="12" r="3" fill="#3b82f6" class="pulse-core"/>
+          <path d="M12 2v3M12 19v3M2 12h3M19 12h3" stroke-linecap="round" stroke-opacity="0.6"/>
+        </svg>
+      `,
+      responding: `
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none">
+          <rect x="4" y="6" width="3" height="12" rx="1.5" fill="#38bdf8" class="eq-bar-1"/>
+          <rect x="10.5" y="4" width="3" height="16" rx="1.5" fill="#818cf8" class="eq-bar-2"/>
+          <rect x="17" y="7" width="3" height="10" rx="1.5" fill="#c084fc" class="eq-bar-3"/>
+        </svg>
+      `,
+      complete: `
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9" fill="rgba(16,185,129,0.16)"/>
+          <polyline points="8.5 12.5 11 15 16 9.5"/>
+        </svg>
+      `
+    };
+
+    const STATES = {
+      waiting: {
+        stageIdx: 0,
+        color: "#f59e0b",
+        chip: "QUEUED • WAITING FOR WORKER",
+        headline: "Waiting in n8n execution queue...",
+        thoughts: [
+          "Validating resume.pdf payload and target region parameters...",
+          "Acquiring webhook worker slot for multi-agent workflow..."
+        ]
+      },
+      processing: {
+        stageIdx: 1,
+        color: "#06b6d4",
+        chip: "PROCESSING • DOCUMENT EXTRACTION",
+        headline: "Processing & structuring your CV...",
+        thoughts: [
+          "Extracting academic publications, technical stack, and research themes...",
+          "Normalizing skills and methodologies into structured vector context..."
+        ]
+      },
+      thinking: {
+        stageIdx: 2,
+        color: "#a855f7",
+        chip: "THINKING • FACULTY DISCOVERY",
+        headline: "Thinking through regional faculty matches...",
+        thoughts: [
+          "Querying university lab directories and recent proceedings in China...",
+          "Filtering active PhD supervisors accepting graduate researchers..."
+        ]
+      },
+      fathoming: {
+        stageIdx: 3,
+        color: "#3b82f6",
+        chip: "FATHOMING • DEEP SEMANTIC FIT (70+)",
+        headline: "Fathoming deep faculty & lab alignment...",
+        thoughts: [
+          "Cross-referencing your RAG & Agentic AI work against recent lab papers...",
+          "Computing 70+ fit scores and isolating top supervisor candidates...",
+          "Mapping tailored CV bullet points to each professor's active grants..."
+        ]
+      },
+      responding: {
+        stageIdx: 4,
+        color: "#818cf8",
+        chip: "RESPONDING • DRAFTING APPROVALS",
+        headline: "Responding with tailored CVs & Gmail drafts...",
+        thoughts: [
+          "Generating individualized outreach emails for each shortlisted professor...",
+          "Dispatching human-in-the-loop approval drafts to thejunaidali5@gmail.com..."
+        ]
+      },
+      complete: {
+        stageIdx: 5,
+        color: "#10b981",
+        chip: "COMPLETED • READY FOR REVIEW",
+        headline: "All shortlisted professors & drafts ready",
+        thoughts: [
+          "Shortlisted matches are live on the right with clickable Gmail approval drafts."
+        ]
+      }
+    };
+
+    const PIPELINE_STAGES = [
+      { key: "waiting", label: "Queued", idle: "Waiting" },
+      { key: "processing", label: "Parse CV", idle: "Processing" },
+      { key: "thinking", label: "Find Labs", idle: "Thinking" },
+      { key: "fathoming", label: "Deep Match", idle: "Fathoming" },
+      { key: "responding", label: "Draft Emails", idle: "Responding" }
+    ];
+
+    let activeKey = "fathoming";
+    let thoughtIdx = 0;
+    let seconds = 57;
+
+    const auraFrame = document.getElementById("auraFrame");
+    const logoOrb = document.getElementById("logoOrb");
+    const phaseChip = document.getElementById("phaseChip");
+    const headline = document.getElementById("headline");
+    const thoughtStream = document.getElementById("thoughtStream");
+    const timerChip = document.getElementById("timerChip");
+    const pipelineGrid = document.getElementById("pipelineGrid");
+
+    function renderPipeline(currentStageIdx, isDoneAll) {
+      pipelineGrid.innerHTML = PIPELINE_STAGES.map((st, idx) => {
+        const isDone = isDoneAll || idx < currentStageIdx;
+        const isActive = !isDoneAll && idx === currentStageIdx;
+        const cls = isDone ? "is-done" : isActive ? "is-active" : "";
+        const stateText = isDone ? "Done" : isActive ? st.idle + "..." : "Pending";
+        const iconSvg = isDone
+          ? `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>`
+          : LOGOS[st.key].replace(/width="30" height="30"/, 'width="17" height="17"');
+
+        return `
+          <div class="stage-card ${cls}">
+            <div class="stage-icon">${iconSvg}</div>
+            <div class="stage-name">${st.label}</div>
+            <div class="stage-state">${stateText}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function applyState(key) {
+      activeKey = key;
+      thoughtIdx = 0;
+      const cfg = STATES[key];
+      const isComplete = key === "complete";
+
+      auraFrame.classList.toggle("is-complete", isComplete);
+      logoOrb.style.setProperty("--orb-color", cfg.color);
+      logoOrb.innerHTML = LOGOS[key];
+      phaseChip.style.color = cfg.color;
+      phaseChip.textContent = cfg.chip;
+      headline.textContent = cfg.headline;
+      thoughtStream.textContent = cfg.thoughts[0];
+
+      document.querySelectorAll(".pill-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.state === key);
+      });
+
+      renderPipeline(cfg.stageIdx, isComplete);
+    }
+
+    // State switcher buttons
+    document.getElementById("statePills").addEventListener("click", (e) => {
+      const btn = e.target.closest(".pill-btn");
+      if (btn) applyState(btn.dataset.state);
+    });
+
+    // Cycle live micro-thoughts smoothly while active
+    setInterval(() => {
+      const thoughts = STATES[activeKey].thoughts;
+      if (thoughts.length <= 1) return;
+      thoughtStream.classList.add("fade-swap");
+      setTimeout(() => {
+        thoughtIdx = (thoughtIdx + 1) % thoughts.length;
+        thoughtStream.textContent = thoughts[thoughtIdx];
+        thoughtStream.classList.remove("fade-swap");
+      }, 240);
+    }, 3200);
+
+    // Live elapsed timer
+    setInterval(() => {
+      if (activeKey !== "complete") {
+        seconds += 1;
+        timerChip.textContent = `${seconds}s`;
+      } else {
+        timerChip.textContent = `Done in ${seconds}s`;
+      }
+    }, 1000);
+
+    // Boot into Fathoming state
+    applyState("fathoming");
+  </script>
+</body>
+</html>

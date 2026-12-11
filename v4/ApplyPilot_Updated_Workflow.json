@@ -277,7 +277,7 @@
     {
       "parameters": {
         "mode": "runOnceForEachItem",
-        "jsCode": "const item = $('Split & Filter Valid Items').item.json;\nconst origBinary = $('Normalize Session & Mode').first().binary || {};\nconst ai = $json.output || {};\nconst esc = s => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');\nconst score = Math.max(0, Math.min(100, Math.round(Number(ai.score || 0))));\nconst name = String(ai.candidate_name || 'Candidate').trim();\nconst bullets = Array.isArray(ai.tailored_bullets) ? ai.tailored_bullets : [];\nconst targetLabel = item.mode === 'professor' ? 'Target Supervisor / Lab:' : 'Target:';\nconst approval_id = `${item.run_id}_${Date.now()}_${$itemIndex}`;\n\nconst tailored_cv_html = `<!DOCTYPE html><html><body style=\"font-family:Arial,sans-serif;max-width:780px;margin:24px auto;line-height:1.5\"><h1>${esc(name)}</h1><p><strong>${targetLabel}</strong> ${esc(item.title_or_program)} — ${esc(item.org_or_university)}</p><h3>Tailored Profile</h3><p>${esc(ai.tailored_summary)}</p><h3>Key Highlights</h3><ul>${bullets.map(b => `<li>${esc(b)}</li>`).join('')}</ul></body></html>`;\n\nconst qualified = score >= 70 && Boolean(item.recipient_email);\nconst status = !qualified\n  ? (item.mode === 'professor' ? 'Not Shortlisted (<70)' : 'Logged Only')\n  : (item.mode === 'professor' ? 'Draft Created & Awaiting Approval' : 'Awaiting Approval');\n\nreturn {\n  json: {\n    datetime: new Date().toISOString(),\n    run_id: item.run_id,\n    approval_id,\n    record_type: item.mode,\n    user_email: item.user_email,\n    candidate_name: name,\n    title_or_program: item.title_or_program,\n    org_or_university: item.org_or_university,\n    location_or_country: item.location_or_country,\n    score,\n    recipient_email: String(item.recipient_email || '').trim(),\n    url: item.url || '',\n    matched_details: ai.matched_details || '',\n    missing_or_deadline: ai.missing_or_deadline || item.deadline_or_posted || '',\n    score_reasons: ai.score_reasons || '',\n    email_subject: ai.email_subject || `${item.title_or_program} - ${name}`,\n    email_body: ai.email_body || '',\n    approval_email_subject: `ApplyPilot approval: ${item.title_or_program} (${score}/100)`,\n    approval_email_body: `Please review this tailored outreach in the ApplyPilot portal.\\n\\nProfessor / opportunity: ${item.title_or_program} at ${item.org_or_university}\\nScore: ${score}/100\\nSend to: ${item.recipient_email}\\nSubject: ${ai.email_subject || `${item.title_or_program} - ${name}`}\\n\\n${ai.email_body || ''}\\n\\nApproval ID: ${approval_id}`,\n    tailored_cv_html,\n    status\n  },\n  binary: {\n    ...origBinary,\n    tailored_cv: {\n      data: Buffer.from(tailored_cv_html, 'utf8').toString('base64'),\n      mimeType: 'text/html',\n      fileName: `${name.replace(/[^a-z0-9]/gi, '_')}_Tailored_CV.html`\n    }\n  }\n};"
+        "jsCode": "const item = $('Split & Filter Valid Items').item.json;\nconst origBinary = $('Normalize Session & Mode').first().binary || {};\nconst ai = $json.output || {};\nconst esc = s => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');\nconst score = Math.max(0, Math.min(100, Math.round(Number(ai.score || 0))));\nconst name = String(ai.candidate_name || 'Candidate').trim();\nconst bullets = Array.isArray(ai.tailored_bullets) ? ai.tailored_bullets : [];\nconst targetLabel = item.mode === 'professor' ? 'Target Supervisor / Lab:' : 'Target:';\nconst approval_id = `${item.run_id}_${Date.now()}_${$itemIndex}`;\n\nconst tailored_cv_html = `<!DOCTYPE html><html><body style=\"font-family:Arial,sans-serif;max-width:780px;margin:24px auto;line-height:1.5\"><h1>${esc(name)}</h1><p><strong>${targetLabel}</strong> ${esc(item.title_or_program)} — ${esc(item.org_or_university)}</p><h3>Tailored Profile</h3><p>${esc(ai.tailored_summary)}</p><h3>Key Highlights</h3><ul>${bullets.map(b => `<li>${esc(b)}</li>`).join('')}</ul></body></html>`;\n\nconst qualified = score >= 70 && Boolean(item.recipient_email);\nconst status = !qualified\n  ? (item.mode === 'professor' ? 'Not Shortlisted (<70)' : 'Logged Only')\n  : (item.mode === 'professor' ? 'Approval Email Sent & Awaiting Approval' : 'Awaiting Approval');\n\nreturn {\n  json: {\n    datetime: new Date().toISOString(),\n    run_id: item.run_id,\n    approval_id,\n    record_type: item.mode,\n    user_email: item.user_email,\n    candidate_name: name,\n    title_or_program: item.title_or_program,\n    org_or_university: item.org_or_university,\n    location_or_country: item.location_or_country,\n    score,\n    recipient_email: String(item.recipient_email || '').trim(),\n    url: item.url || '',\n    matched_details: ai.matched_details || '',\n    missing_or_deadline: ai.missing_or_deadline || item.deadline_or_posted || '',\n    score_reasons: ai.score_reasons || '',\n    email_subject: ai.email_subject || `${item.title_or_program} - ${name}`,\n    email_body: ai.email_body || '',\n    approval_email_subject: `ApplyPilot approval: ${item.title_or_program} (${score}/100)`,\n    approval_email_body: `Please review this tailored outreach in the ApplyPilot portal.\\n\\nProfessor / opportunity: ${item.title_or_program} at ${item.org_or_university}\\nScore: ${score}/100\\nSend to: ${item.recipient_email}\\nSubject: ${ai.email_subject || `${item.title_or_program} - ${name}`}\\n\\n${ai.email_body || ''}\\n\\nApproval ID: ${approval_id}`,\n    tailored_cv_html,\n    status\n  },\n  binary: {\n    ...origBinary,\n    tailored_cv: {\n      data: Buffer.from(tailored_cv_html, 'utf8').toString('base64'),\n      mimeType: 'text/html',\n      fileName: `${name.replace(/[^a-z0-9]/gi, '_')}_Tailored_CV.html`\n    }\n  }\n};"
       },
       "id": "606460a8-d261-484c-bcb4-14f7bd5f456a",
       "name": "Build Payload & Tailored CV",
@@ -337,40 +337,6 @@
         1728,
         240
       ]
-    },
-    {
-      "parameters": {
-        "resource": "draft",
-        "operation": "create",
-        "subject": "={{ $('Build Payload & Tailored CV').item.json.email_subject }}",
-        "emailType": "text",
-        "message": "={{ $('Build Payload & Tailored CV').item.json.email_body }}",
-        "options": {
-          "toEmail": "={{ $('Build Payload & Tailored CV').item.json.recipient_email }}",
-          "replyTo": "={{ $('Build Payload & Tailored CV').item.json.user_email }}",
-          "attachments": {
-            "attachmentsBinary": [
-              {
-                "property": "tailored_cv"
-              }
-            ]
-          }
-        }
-      },
-      "id": "d1a2b3c4-e5f6-4789-9abc-def012345678",
-      "name": "Create Gmail Draft",
-      "type": "n8n-nodes-base.gmail",
-      "typeVersion": 2.2,
-      "position": [
-        1936,
-        64
-      ],
-      "credentials": {
-        "gmailOAuth2": {
-          "id": "LO959xzfmbPfsCdv",
-          "name": "Gmail account"
-        }
-      }
     },
     {
       "parameters": {
@@ -1079,7 +1045,7 @@
       "main": [
         [
           {
-            "node": "Create Gmail Draft",
+            "node": "Send Approval Email",
             "type": "main",
             "index": 0
           }
@@ -1087,17 +1053,6 @@
         [
           {
             "node": "Single Master Google Sheet",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Create Gmail Draft": {
-      "main": [
-        [
-          {
-            "node": "Send Approval Email",
             "type": "main",
             "index": 0
           }
