@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ApplyPilot — AI Career, Scholarship &amp; Professor Portal</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ap-grad:linear-gradient(120deg,#1e3a8a 0%,#2563eb 50%,#7c3aed 100%)}
+body{font-family:Inter,system-ui,sans-serif;background:var(--bs-tertiary-bg);min-height:100vh;zoom:.9}
+.navbar-ap{background:var(--ap-grad)}
+.navbar-ap .nav-link{color:rgba(255,255,255,.8);font-weight:500;border-radius:.6rem;padding:.5rem .9rem!important}
+.navbar-ap .nav-link:hover{color:#fff;background:rgba(255,255,255,.1)}
+.navbar-ap .nav-link.active{color:#1e3a8a;background:#fff}
+.brand-logo{width:34px;height:34px;border-radius:10px;background:#fff;color:#2563eb;display:inline-grid;place-items:center;font-weight:800;font-size:.85rem}
+.view{display:none}.view.on{display:block}
+.hero{background:var(--ap-grad);border-radius:1.25rem;color:#fff;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-70px;top:-90px;width:320px;height:320px;border-radius:50%;border:50px solid rgba(255,255,255,.08)}
+.card{border:0;border-radius:1rem;box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px -12px rgba(15,30,80,.18)}
+.kpi-icon{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;font-size:1.35rem}
+.result{border-left:4px solid var(--bs-primary)!important}.result.sch{border-left-color:#7c3aed!important}.result.prof{border-left-color:#0d9488!important}
+.result:hover{transform:translateY(-2px);transition:transform .15s}
+.text-violet{color:#7c3aed}.bg-violet-subtle{background:rgba(124,58,237,.12)}.btn-violet{--bs-btn-bg:#7c3aed;--bs-btn-border-color:#7c3aed;--bs-btn-hover-bg:#6d28d9;--bs-btn-hover-border-color:#6d28d9;--bs-btn-color:#fff;--bs-btn-hover-color:#fff;--bs-btn-active-bg:#5b21b6;--bs-btn-disabled-bg:#7c3aed}
+.text-teal{color:#0d9488}.bg-teal-subtle{background:rgba(13,148,136,.14)}[data-bs-theme=dark] .text-teal{color:#2dd4bf}
+.btn-teal{--bs-btn-bg:#0f766e;--bs-btn-border-color:#0f766e;--bs-btn-hover-bg:#115e59;--bs-btn-hover-border-color:#115e59;--bs-btn-color:#fff;--bs-btn-hover-color:#fff;--bs-btn-active-bg:#134e4a;--bs-btn-active-border-color:#134e4a;--bs-btn-active-color:#fff;--bs-btn-disabled-bg:#0f766e;--bs-btn-disabled-border-color:#0f766e}
+.form-control,.form-select{border-radius:.65rem;padding:.6rem .85rem}
+.run{display:none}.run.on{display:block}
+.run{border-radius:.9rem;padding:1rem}
+.steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:start;overflow:visible;padding:14px 0 2px;gap:0}
+.step{min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center;position:relative;padding:0 2px}
+.step:not(:last-child)::after{content:"";position:absolute;z-index:0;top:15px;left:calc(50% + 15px);width:calc(100% - 30px);height:3px;border-radius:3px;background:var(--bs-border-color)}
+.step.done:not(:last-child)::after{background:var(--bs-primary)}
+.sdot{width:32px;height:32px;flex:0 0 32px;border-radius:50%;border:2px solid var(--bs-border-color);background:var(--bs-body-bg);display:grid;place-items:center;font-weight:700;font-size:.78rem;margin-bottom:8px;position:relative;z-index:1;color:var(--bs-secondary-color);box-shadow:0 0 0 4px var(--bs-primary-bg-subtle)}
+.step.done .sdot{background:var(--bs-primary);border-color:var(--bs-primary);color:#fff;box-shadow:0 0 0 4px var(--bs-primary-bg-subtle)}
+.step.active .sdot{border-color:var(--bs-primary);background:var(--bs-primary-bg-subtle);color:var(--bs-primary);animation:pl 1.6s infinite}
+.step small{display:block;max-width:100%;min-height:2.4em;font-size:.64rem;line-height:1.3;font-weight:600;color:var(--bs-secondary-color);overflow-wrap:anywhere}
+.step.done small,.step.active small{color:var(--bs-body-color)}
+@media(max-width:575.98px){.run{padding:.8rem}.steps{padding-top:12px}.step{padding:0 1px}.sdot{width:28px;height:28px;flex-basis:28px;font-size:.72rem}.step:not(:last-child)::after{top:13px;left:calc(50% + 13px);width:calc(100% - 26px)}.step small{font-size:.58rem;line-height:1.25}}
+@keyframes pl{0%{box-shadow:0 0 0 0 rgba(37,99,235,.5)}70%{box-shadow:0 0 0 9px transparent}}
+.hero{background-size:200% 200%;animation:grad 12s ease infinite}
+@keyframes grad{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+.hero-art{position:relative;height:220px}
+.hero-art svg{position:absolute;filter:drop-shadow(0 18px 24px rgba(0,0,0,.25))}
+.hero-art .a1{width:62%;left:0;top:10px}.hero-art .a2{width:58%;right:0;bottom:0}
+.float{animation:float 5s ease-in-out infinite}.float.d2{animation-delay:-2.5s}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+.tw{transform-box:fill-box;transform-origin:center;animation:tw 2.4s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:1;transform:scale(1) rotate(0)}50%{opacity:.4;transform:scale(.6) rotate(45deg)}}
+.pop{transform-box:fill-box;transform-origin:center;animation:pop 3s ease-in-out infinite}
+@keyframes pop{0%,100%{transform:scale(1)}10%{transform:scale(1.18)}20%{transform:scale(1)}}
+.swing{transform-box:view-box;transform-origin:100px 48px;animation:swing 3s ease-in-out infinite}
+@keyframes swing{0%,100%{transform:rotate(0)}50%{transform:rotate(6deg)}}
+.banner{border-radius:1.25rem;overflow:hidden}
+.banner.job{background:linear-gradient(120deg,rgba(37,99,235,.12),rgba(37,99,235,.02))}
+.banner.sch{background:linear-gradient(120deg,rgba(124,58,237,.14),rgba(124,58,237,.02))}
+.banner.prof{background:linear-gradient(120deg,rgba(13,148,136,.14),rgba(13,148,136,.02))}
+.banner svg{width:150px;height:120px;flex:none}
+.view.on{animation:fadeUp .45s ease both}
+.fade-up{animation:fadeUp .5s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.card{transition:transform .2s ease,box-shadow .2s ease}
+.lift:hover,.result:hover{transform:translateY(-4px);box-shadow:0 18px 34px -16px rgba(15,30,80,.35)}
+.kpi-icon{transition:transform .3s}.lift:hover .kpi-icon{transform:rotate(-8deg) scale(1.1)}
+.btn-shine{position:relative;overflow:hidden}
+.btn-shine::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg);animation:shine 3.5s ease-in-out infinite}
+@keyframes shine{0%,60%{left:-60%}100%{left:130%}}
+.empty-art{width:140px;height:110px;opacity:.9}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){.step.active .sdot{animation:none}.result:hover{transform:none}}
+iframe.cv{width:100%;height:420px;background:#fff;border-radius:.75rem}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="art-job" viewBox="0 0 200 160">
+    <circle cx="100" cy="88" r="68" fill="#2563eb" opacity=".12"/>
+    <g class="tw"><path d="M28 40l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#fbbf24"/></g>
+    <rect x="64" y="14" width="72" height="92" rx="9" fill="#fff" stroke="#c7d2fe" stroke-width="2"/>
+    <circle cx="82" cy="34" r="8" fill="#bfdbfe"/>
+    <rect x="95" y="28" width="30" height="5" rx="2.5" fill="#2563eb"/><rect x="95" y="37" width="20" height="4" rx="2" fill="#cbd5e1"/>
+    <rect x="74" y="52" width="52" height="4" rx="2" fill="#e2e8f0"/><rect x="74" y="61" width="44" height="4" rx="2" fill="#e2e8f0"/><rect x="74" y="70" width="48" height="4" rx="2" fill="#e2e8f0"/>
+    <path d="M84 84V74a8 8 0 0 1 8-8h16a8 8 0 0 1 8 8v10" fill="none" stroke="#1e3a8a" stroke-width="6"/>
+    <rect x="46" y="82" width="108" height="64" rx="12" fill="#2563eb"/>
+    <rect x="46" y="104" width="108" height="8" fill="#1d4ed8"/>
+    <rect x="92" y="99" width="16" height="17" rx="4" fill="#fbbf24"/>
+    <g class="pop"><circle cx="152" cy="44" r="17" fill="#10b981"/><path d="M144 44l6 6 11-12" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>
+  </symbol>
+  <symbol id="art-sch" viewBox="0 0 200 160">
+    <circle cx="100" cy="88" r="68" fill="#7c3aed" opacity=".12"/>
+    <g class="tw"><path d="M168 22l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#fbbf24"/></g>
+    <rect x="50" y="122" width="104" height="17" rx="4" fill="#f59e0b"/><rect x="58" y="105" width="92" height="17" rx="4" fill="#7c3aed"/><rect x="52" y="88" width="98" height="17" rx="4" fill="#10b981"/>
+    <rect x="62" y="128" width="40" height="3" rx="1.5" fill="#fff" opacity=".6"/><rect x="68" y="111" width="36" height="3" rx="1.5" fill="#fff" opacity=".6"/><rect x="62" y="94" width="44" height="3" rx="1.5" fill="#fff" opacity=".6"/>
+    <path d="M70 52v20c0 10 60 10 60 0V52z" fill="#4338ca"/>
+    <path d="M100 22l62 26-62 26-62-26z" fill="#312e81"/>
+    <g class="swing"><path d="M100 48l48 8v24" fill="none" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/><circle cx="148" cy="84" r="5" fill="#fbbf24"/></g>
+    <circle cx="100" cy="48" r="4" fill="#fbbf24"/>
+  </symbol>
+  <symbol id="art-prof" viewBox="0 0 200 160">
+    <circle cx="100" cy="88" r="68" fill="#0d9488" opacity=".12"/>
+    <g class="tw"><path d="M172 96l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#fbbf24"/></g>
+    <rect x="24" y="22" width="96" height="66" rx="8" fill="#134e4a" stroke="#f59e0b" stroke-width="3"/>
+    <rect x="36" y="34" width="34" height="4" rx="2" fill="#fff" opacity=".6"/><rect x="36" y="42" width="22" height="4" rx="2" fill="#fff" opacity=".35"/>
+    <path d="M38 76l18-18 16 10 28-26" fill="none" stroke="#5eead4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="38" cy="76" r="3.5" fill="#fff"/><circle cx="56" cy="58" r="3.5" fill="#fff"/><circle cx="72" cy="68" r="3.5" fill="#fff"/><circle cx="100" cy="42" r="3.5" fill="#fff"/>
+    <path d="M92 152c0-24 16-38 36-38s36 14 36 38z" fill="#0d9488"/>
+    <path d="M120 116l8 14 8-14" fill="#fff"/>
+    <circle cx="128" cy="92" r="18" fill="#fcd5b0"/>
+    <path d="M110 90c0-14 8-22 18-22s18 8 18 22c-4-8-10-11-18-11s-14 3-18 11z" fill="#334155"/>
+    <circle cx="121" cy="94" r="6" fill="none" stroke="#1e293b" stroke-width="2"/><circle cx="135" cy="94" r="6" fill="none" stroke="#1e293b" stroke-width="2"/><path d="M127 94h2" stroke="#1e293b" stroke-width="2"/>
+    <g class="pop"><rect x="142" y="30" width="38" height="26" rx="6" fill="#fff" stroke="#99f6e4" stroke-width="2"/><path d="M145 34l16 13 16-13" fill="none" stroke="#0d9488" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>
+  </symbol>
+</svg>
+<nav class="navbar navbar-expand-lg navbar-dark navbar-ap shadow-sm sticky-top">
+  <div class="container-xl">
+    <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" href="#" onclick="show('overview');return false"><span class="brand-logo">AP</span>ApplyPilot</a>
+    <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navc" aria-label="Menu"><span class="navbar-toggler-icon"></span></button>
+    <div class="collapse navbar-collapse" id="navc">
+      <ul class="navbar-nav mx-auto gap-1" id="nav">
+        <li class="nav-item"><button class="nav-link btn active" data-v="overview"><i class="bi bi-grid-1x2 me-2"></i>Overview</button></li>
+        <li class="nav-item"><button class="nav-link btn" data-v="jobs"><i class="bi bi-briefcase me-2"></i>Job Search</button></li>
+        <li class="nav-item"><button class="nav-link btn" data-v="scholarships"><i class="bi bi-mortarboard me-2"></i>Scholarships</button></li>
+        <li class="nav-item"><button class="nav-link btn" data-v="professors"><i class="bi bi-person-workspace me-2"></i>Professors</button></li>
+        <li class="nav-item"><button class="nav-link btn" data-v="settings"><i class="bi bi-gear me-2"></i>Settings</button></li>
+      </ul>
+      <button class="btn btn-outline-light btn-sm rounded-pill px-3" id="theme"><i class="bi bi-moon-stars me-1"></i>Theme</button>
+    </div>
+  </div>
+</nav>
+
+<main class="container-xl py-4">
+  <!-- OVERVIEW -->
+  <section class="view on" id="v-overview">
+    <div class="hero p-4 p-md-5 mb-4 shadow">
+      <div class="row align-items-center g-4 position-relative" style="z-index:1">
+        <div class="col-lg-7">
+          <span class="badge rounded-pill text-bg-light text-primary mb-3"><i class="bi bi-stars me-1"></i>AI-powered applications</span>
+          <h1 class="display-6 fw-bold mb-2">Your search at a glance</h1>
+          <p class="lead opacity-75 mb-4">AI-matched jobs, scholarships and professors, tailored CVs and drafted outreach. Nothing is ever sent without your Gmail approval.</p>
+          <div class="d-flex flex-wrap gap-2">
+          <button class="btn btn-light btn-lg fw-semibold text-primary btn-shine" data-go="jobs"><i class="bi bi-briefcase me-2"></i>Start Job Search</button>
+          <button class="btn btn-outline-light btn-lg fw-semibold" data-go="scholarships"><i class="bi bi-mortarboard me-2"></i>Find Scholarships</button>
+          <button class="btn btn-outline-light btn-lg fw-semibold" data-go="professors"><i class="bi bi-person-workspace me-2"></i>Find Professors</button>
+          </div>
+        </div>
+        <div class="col-lg-5 d-none d-md-block"><div class="hero-art"><svg class="a1 float"><use href="#art-job"/></svg><svg class="a2 float d2"><use href="#art-sch"/></svg></div></div>
+      </div>
+    </div>
+    <div class="row g-3 mb-4" id="kpis"></div>
+    <div class="card">
+      <div class="card-header bg-transparent border-0 d-flex justify-content-between align-items-center pt-4 px-4">
+        <h5 class="fw-bold mb-0"><i class="bi bi-activity text-primary me-2"></i>Recent activity</h5>
+        <button class="btn btn-sm btn-outline-secondary" onclick="fetchResults(true)"><i class="bi bi-arrow-clockwise me-1"></i>Refresh</button>
+      </div>
+      <ul class="list-group list-group-flush px-2 pb-2" id="feed"></ul>
+    </div>
+  </section>
+
+  <!-- JOBS -->
+  <section class="view" id="v-jobs">
+    <div class="banner job d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4 p-4">
+      <svg class="float d-none d-sm-block"><use href="#art-job"/></svg>
+      <div class="flex-grow-1" style="flex-basis:300px"><h2 class="fw-bold mb-1"><i class="bi bi-briefcase text-primary me-2"></i>Find &amp; Tailor Jobs</h2><p class="text-body-secondary mb-0">Upload your resume. The AI agent finds live roles with real hiring emails, scores each match 0–100, writes a tailored CV and sends a Gmail approval link.</p></div>
+      <button class="btn btn-outline-secondary" id="refreshJobs" onclick="fetchResults(true)"><i class="bi bi-arrow-clockwise me-1"></i>Refresh</button>
+    </div>
+    <div class="row g-4">
+      <div class="col-lg-5">
+        <div class="card p-4 sticky-lg-top" style="top:90px">
+          <h5 class="fw-bold mb-3">Upload resume</h5>
+          <div class="run alert alert-primary" id="jobRun"><div class="fw-semibold d-flex align-items-center gap-2"><span class="spinner-grow spinner-grow-sm"></span><span id="jobRunLabel">Working…</span></div><div class="steps" id="jobSteps"></div></div>
+          <form id="jobForm" onsubmit="submitJobSearch(event)">
+            <div class="mb-3"><label class="form-label fw-semibold small" for="jobUserEmail">Your email (for Gmail approval) *</label>
+              <div class="input-group"><span class="input-group-text"><i class="bi bi-envelope"></i></span><input type="email" class="form-control" id="jobUserEmail" required placeholder="candidate@gmail.com"></div></div>
+            <div class="mb-3"><label class="form-label fw-semibold small" for="jobResumeFile">Resume (PDF) *</label><input type="file" class="form-control" id="jobResumeFile" accept="application/pdf" required></div>
+            <div class="row g-3">
+              <div class="col-sm-6"><label class="form-label fw-semibold small" for="jobTargetRole">Target role</label><input type="text" class="form-control" id="jobTargetRole" placeholder="e.g. AI Engineer"></div>
+              <div class="col-sm-6"><label class="form-label fw-semibold small" for="jobLocation">Preferred location</label><input type="text" class="form-control" id="jobLocation" placeholder="e.g. Remote, Europe"></div>
+            </div>
+            <button type="submit" id="jobSubmitBtn" class="btn btn-primary btn-lg w-100 mt-4 fw-semibold btn-shine">Run AI Job Matcher &amp; CV Tailor</button>
+            <div id="jobStatus" aria-live="polite"></div>
+          </form>
+        </div>
+      </div>
+      <div class="col-lg-7">
+        <div class="d-flex justify-content-between align-items-center mb-3 gap-3 flex-wrap"><h5 class="fw-bold mb-0">Matched jobs</h5>
+          <div class="input-group" style="max-width:300px"><span class="input-group-text"><i class="bi bi-search"></i></span><input type="search" class="form-control" id="jobEmailFilter" oninput="renderAll()" placeholder="Filter by your email"></div></div>
+        <div class="d-grid gap-3" id="jobResults"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCHOLARSHIPS -->
+  <section class="view" id="v-scholarships">
+    <div class="banner sch d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4 p-4">
+      <svg class="float d2 d-none d-sm-block"><use href="#art-sch"/></svg>
+      <div class="flex-grow-1" style="flex-basis:300px"><h2 class="fw-bold mb-1"><i class="bi bi-mortarboard text-violet me-2"></i>Find &amp; Apply Scholarships</h2><p class="text-body-secondary mb-0">Searches official university and funding portals, scores eligibility against your CV and drafts outreach emails for your approval.</p></div>
+      <button class="btn btn-outline-secondary" id="refreshSch" onclick="fetchResults(true)"><i class="bi bi-arrow-clockwise me-1"></i>Refresh</button>
+    </div>
+    <div class="row g-4">
+      <div class="col-lg-5">
+        <div class="card p-4">
+          <h5 class="fw-bold mb-3">Search preferences</h5>
+          <div class="run alert alert-primary" id="scholRun"><div class="fw-semibold d-flex align-items-center gap-2"><span class="spinner-grow spinner-grow-sm"></span><span id="scholRunLabel">Working…</span></div><div class="steps" id="scholSteps"></div></div>
+          <form id="scholarshipForm" onsubmit="submitScholarshipSearch(event)">
+            <div class="mb-3"><label class="form-label fw-semibold small" for="scholUserEmail">Your email (for Gmail approval) *</label>
+              <div class="input-group"><span class="input-group-text"><i class="bi bi-envelope"></i></span><input type="email" class="form-control" id="scholUserEmail" required placeholder="student@gmail.com"></div></div>
+            <div class="mb-3"><label class="form-label fw-semibold small" for="scholResumeFile">Academic CV (PDF, recommended)</label><input type="file" class="form-control" id="scholResumeFile" accept="application/pdf"></div>
+            <div class="row g-3">
+              <div class="col-sm-6"><label class="form-label fw-semibold small" for="scholLevel">Degree level</label>
+                <select class="form-select" id="scholLevel"><option value="Masters">Master's (MS / MSc)</option><option value="PhD">PhD / Doctoral</option><option value="Postdoc">Postdoctoral Fellowship</option><option value="Bachelors">Bachelor's</option></select></div>
+              <div class="col-sm-6"><label class="form-label fw-semibold small" for="scholField">Field of study *</label><input type="text" class="form-control" id="scholField" required placeholder="e.g. Computer Science, AI"></div>
+              <div class="col-sm-6"><label class="form-label fw-semibold small" for="scholHomeCountry">Home country</label><input type="text" class="form-control" id="scholHomeCountry" placeholder="e.g. Pakistan"></div>
+              <div class="col-sm-6"><label class="form-label fw-semibold small" for="scholDestination">Destination</label><input type="text" class="form-control" id="scholDestination" placeholder="e.g. Italy, Germany"></div>
+              <div class="col-sm-6"><label class="form-label fw-semibold small" for="scholFunding">Funding type</label><input type="text" class="form-control" id="scholFunding" value="Fully Funded"></div>
+              <div class="col-sm-6"><label class="form-label fw-semibold small" for="scholKeywords">Keywords</label><input type="text" class="form-control" id="scholKeywords" placeholder="e.g. Erasmus, DAAD"></div>
+            </div>
+            <button type="submit" id="scholSubmitBtn" class="btn btn-violet btn-lg w-100 mt-4 fw-semibold btn-shine">Find &amp; Score Scholarships</button>
+            <div id="scholStatus" aria-live="polite"></div>
+          </form>
+        </div>
+      </div>
+      <div class="col-lg-7">
+        <div class="d-flex justify-content-between align-items-center mb-3 gap-3 flex-wrap"><h5 class="fw-bold mb-0">Matched scholarships</h5>
+          <div class="input-group" style="max-width:300px"><span class="input-group-text"><i class="bi bi-search"></i></span><input type="search" class="form-control" id="scholEmailFilter" oninput="renderAll()" placeholder="Filter by your email"></div></div>
+        <div class="d-grid gap-3" id="scholResults"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROFESSORS -->
+  <section class="view" id="v-professors">
+    <div class="banner prof d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4 p-4">
+      <svg class="float d-none d-sm-block"><use href="#art-prof"/></svg>
+      <div class="flex-grow-1" style="flex-basis:300px"><h2 class="fw-bold mb-1"><i class="bi bi-person-workspace text-teal me-2"></i>Find &amp; Align to Professors</h2><p class="text-body-secondary mb-0">Finds professors in your chosen region whose research matches your resume, shortlists strong fits (70+), aligns your CV to each lab and sends a separate approval email for every match.</p></div>
+      <button class="btn btn-outline-secondary" id="refreshProf" onclick="fetchResults(true)"><i class="bi bi-arrow-clockwise me-1"></i>Refresh</button>
+    </div>
+    <div class="row g-4">
+      <div class="col-lg-5">
+        <div class="card p-4">
+          <h5 class="fw-bold mb-3">Professor discovery &amp; CV alignment</h5>
+          <div class="run alert alert-primary" id="profRun"><div class="fw-semibold d-flex align-items-center gap-2"><span class="spinner-grow spinner-grow-sm"></span><span id="profRunLabel">Working…</span></div><div class="steps" id="profSteps"></div></div>
+          <form id="professorForm" onsubmit="submitProfessorSearch(event)">
+            <div class="mb-3"><label class="form-label fw-semibold small" for="profUserEmail">Your email (for Gmail draft &amp; approval) *</label>
+              <div class="input-group"><span class="input-group-text"><i class="bi bi-envelope"></i></span><input type="email" class="form-control" id="profUserEmail" required placeholder="researcher@gmail.com"></div></div>
+            <div class="mb-3"><label class="form-label fw-semibold small" for="profResumeFile">Resume / Academic CV (PDF) *</label><input type="file" class="form-control" id="profResumeFile" accept="application/pdf" required></div>
+            <div class="row g-3">
+              <div class="col-sm-6"><label class="form-label fw-semibold small" for="profRegion">Target region / country *</label><input type="text" class="form-control" id="profRegion" required placeholder="e.g. Germany, Europe, UK, USA"></div>
+              <div class="col-sm-6"><label class="form-label fw-semibold small" for="profLevel">Target position / degree</label>
+                <select class="form-select" id="profLevel"><option value="PhD">PhD supervision</option><option value="Masters">Master's thesis / RA</option><option value="Postdoc">Postdoctoral fellow</option></select></div>
+              <div class="col-12"><label class="form-label fw-semibold small" for="profResearchArea">Research area / keywords</label><input type="text" class="form-control" id="profResearchArea" placeholder="e.g. RAG, Agentic AI, NLP, Distributed Systems">
+                <div class="form-text">Optional. Detected from your resume if left blank.</div></div>
+            </div>
+            <button type="submit" id="profSubmitBtn" class="btn btn-teal btn-lg w-100 mt-4 fw-semibold btn-shine">Find Professors, Shortlist &amp; Create Gmail Draft</button>
+            <div id="profStatus" aria-live="polite"></div>
+          </form>
+        </div>
+      </div>
+      <div class="col-lg-7">
+        <div class="d-flex justify-content-between align-items-center mb-3 gap-3 flex-wrap"><h5 class="fw-bold mb-0">Shortlisted professors</h5>
+          <div class="input-group" style="max-width:300px"><span class="input-group-text"><i class="bi bi-search"></i></span><input type="search" class="form-control" id="profEmailFilter" oninput="renderAll()" placeholder="Filter by your email" aria-label="Filter professors by your email"></div></div>
+        <div class="d-grid gap-3" id="profResults"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section class="view" id="v-settings">
+    <h2 class="fw-bold mb-1"><i class="bi bi-gear text-primary me-2"></i>Settings</h2>
+    <p class="text-body-secondary mb-4">Point the portal at your n8n production webhook.</p>
+    <div class="card p-4" style="max-width:600px">
+      <label class="form-label fw-semibold" for="baseUrlInput">n8n webhook base URL</label>
+      <div class="input-group"><span class="input-group-text"><i class="bi bi-link-45deg"></i></span><input id="baseUrlInput" class="form-control" type="url" placeholder="https://your-n8n-domain/webhook"></div>
+      <div class="form-text">Example: https://your-n8n-instance.com/webhook. The workflow must be Active and CORS-enabled.</div>
+      <div><button class="btn btn-primary mt-3" onclick="saveBaseUrl()"><i class="bi bi-check2 me-1"></i>Save URL</button></div>
+      <div id="settingsStatus" aria-live="polite"></div>
+    </div>
+  </section>
+</main>
+
+<!-- Preview modal -->
+<div class="modal fade" id="previewModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content border-0 rounded-4">
+      <div class="modal-header">
+        <div><h5 class="modal-title fw-bold" id="modalTitle">Tailored CV &amp; Email Draft</h5><div class="small text-body-secondary" id="modalSubtitle"></div></div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div id="approvalEmailSection" class="mb-4 d-none">
+          <h6 class="fw-bold"><i class="bi bi-shield-check me-2 text-primary"></i>Approval email sent to you</h6>
+          <div class="bg-body-tertiary border rounded-3 p-3 small">
+            <div><strong>To:</strong> <span id="approvalEmailTo"></span></div>
+            <div class="mb-2"><strong>Subject:</strong> <span id="approvalEmailSubject"></span></div>
+            <div id="approvalEmailBody" style="white-space:pre-wrap"></div>
+          </div>
+          <div id="approvalActions" class="d-none align-items-center gap-2 mt-3">
+            <button class="btn btn-primary btn-sm" onclick="submitApprovalDecision('approve')"><i class="bi bi-send-check me-1"></i>Approve &amp; send</button>
+            <button class="btn btn-outline-secondary btn-sm" onclick="submitApprovalDecision('reject')"><i class="bi bi-x-circle me-1"></i>Reject</button>
+            <span class="small" id="approvalActionStatus" aria-live="polite"></span>
+          </div>
+        </div>
+        <h6 class="fw-bold"><i class="bi bi-envelope-paper me-2 text-primary"></i>Drafted outreach email</h6>
+        <div class="bg-body-tertiary border rounded-3 p-3 small mb-4">
+          <div><strong>To:</strong> <span id="modalRecipient"></span></div>
+          <div class="mb-2"><strong>Subject:</strong> <span id="modalSubject"></span></div>
+          <div id="modalEmailBody" style="white-space:pre-wrap"></div>
+        </div>
+        <h6 class="fw-bold"><i class="bi bi-file-earmark-person me-2 text-primary"></i>ATS tailored CV preview</h6>
+        <iframe id="modalCvFrame" class="cv border" sandbox="" title="Tailored CV preview"></iframe>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+        <button class="btn btn-primary" onclick="downloadTailoredCv()"><i class="bi bi-download me-1"></i>Download CV</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+
+/* ---------- theme ---------- */
+function setTheme(t){document.documentElement.setAttribute('data-bs-theme',t)}
+$('theme').onclick=()=>{const t=document.documentElement.getAttribute('data-bs-theme')==='dark'?'light':'dark';setTheme(t);try{localStorage.setItem('ap_theme',t)}catch(e){}};
+try{setTheme(localStorage.getItem('ap_theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'))}catch(e){}
+
+/* ---------- nav / views ---------- */
+function show(v){
+  document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.v===v));
+  const c=document.getElementById('navc');if(c.classList.contains('show'))bootstrap.Collapse.getOrCreateInstance(c).hide();
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.go));
+
+/* ---------- base url ---------- */
+const savedUrl=localStorage.getItem('applypilot_base_url');
+if(savedUrl)$('baseUrlInput').value=savedUrl;
+function getBaseUrl(){return $('baseUrlInput').value.trim().replace(/\/+$/,'')}
+function saveBaseUrl(){localStorage.setItem('applypilot_base_url',getBaseUrl());say('settingsStatus','ok','Webhook base URL saved on this device.')}
+function say(id,type,msg){const b=$(id);if(!msg){b.className='';b.innerHTML='';return}b.className='alert mt-3 mb-0 small alert-'+({ok:'success',err:'danger',info:'primary'}[type]||'secondary');b.innerHTML=msg}
+
+/* ---------- workflow step tracker ---------- */
+const STEP_LABELS={
+  job:['Submitted','Parsing Resume','AI Researching Jobs','Scoring & Tailoring CV','Gmail Approval & Logging','Completed'],
+  scholarship:['Submitted','Parsing Request','AI Researching Scholarships','Scoring Eligibility','Gmail Approval & Logging','Completed'],
+  professor:['Submitted','Parsing Resume','Finding Regional Faculty','Shortlisting & Aligning CV','Gmail Draft & Approval','Completed']
+};
+// rough elapsed-time thresholds (ms) for moving through the intermediate steps
+const STEP_THRESHOLDS=[15000,45000,150000,210000];
+
+function stepIndexFromElapsed(ms){
+  let idx=1; // past "Submitted" almost immediately
+  for(const t of STEP_THRESHOLDS){ if(ms>=t) idx++; }
+  return Math.min(idx,4); // cap before "Completed", which is only set on confirmed match
+}
+
+function renderSteps(container,labels,activeIdx){
+  container.innerHTML=labels.map((l,i)=>{
+    const cls=i<activeIdx?'done':i===activeIdx?'active':'';
+    const dot=i<activeIdx?'✓':(i+1);
+    return `<div class="step ${cls}"><div class="sdot">${dot}</div><small>${l}</small></div>`;
+  }).join('');
+}
+
+const TYPES=['job','scholarship','professor'];
+const runs={job:null,scholarship:null,professor:null}; // {runId,startTime,email,done}
+const RUN_UI={
+  job:{box:'jobRun',steps:'jobSteps',label:'jobRunLabel',status:'jobStatus'},
+  scholarship:{box:'scholRun',steps:'scholSteps',label:'scholRunLabel',status:'scholStatus'},
+  professor:{box:'profRun',steps:'profSteps',label:'profRunLabel',status:'profStatus'}
+};
+const DONE_HINT={
+  job:'Check Gmail for approval links on matches scoring 70+.',
+  scholarship:'Check Gmail for approval links on matches scoring 70+.',
+  professor:'Open each match below to review the aligned CV and outreach, then approve or reject it.'
+};
+let pollTimer=null;
+const allRunsDone=()=>TYPES.every(t=>!runs[t]||runs[t].done);
+
+function startRun(type,runId,email){
+  runs[type]={runId,startTime:Date.now(),email,done:false};
+  $(RUN_UI[type].box).classList.add('on');
+  tickRun(type);
+  if(!pollTimer) pollTimer=setInterval(pollTick,8000);
+  pollTick();
+}
+
+function tickRun(type){
+  const r=runs[type];
+  if(!r) return;
+  const labels=STEP_LABELS[type];
+  const container=$(RUN_UI[type].steps);
+  const label=$(RUN_UI[type].label);
+  if(r.done){
+    renderSteps(container,labels,labels.length);
+    label.textContent='Completed — results ready below';
+    return;
+  }
+  const idx=stepIndexFromElapsed(Date.now()-r.startTime);
+  renderSteps(container,labels,idx);
+  label.textContent=labels[idx]+'…';
+}
+
+async function pollTick(){
+  await fetchResults(false);
+  TYPES.forEach(type=>{
+    const r=runs[type];
+    if(!r) return;
+    const matched=allRecords.filter(x=>x.run_id===r.runId);
+    if(matched.length&&!r.done){
+      r.done=true;
+      say(RUN_UI[type].status,'ok',`Completed! Found and scored <strong>${matched.length}</strong> match(es). ${DONE_HINT[type]}`);
+    }
+    tickRun(type);
+  });
+  if(allRunsDone()){
+    clearInterval(pollTimer);
+    pollTimer=null;
+  }
+}
+
+/* ---------- submit forms ---------- */
+async function submitJobSearch(e){
+  e.preventDefault();
+  const baseUrl=getBaseUrl();
+  const email=$('jobUserEmail').value.trim();
+  const fileInput=$('jobResumeFile');
+  if(!fileInput.files.length) return;
+  const runId='job_'+Date.now();
+  const fd=new FormData();
+  fd.append('resume',fileInput.files[0]);
+  fd.append('email',email);
+  fd.append('run_id',runId);
+  fd.append('mode','job');
+  fd.append('target_role',$('jobTargetRole').value.trim());
+  fd.append('preferred_location',$('jobLocation').value.trim());
+  const btn=$('jobSubmitBtn');btn.disabled=true;btn.textContent='Uploading resume…';
+  say('jobStatus','','');
+  try{
+    const res=await fetch(`${baseUrl}/applypilot-upload-cv`,{method:'POST',body:fd});
+    if(!res.ok) throw new Error(`HTTP ${res.status}`);
+    $('jobEmailFilter').value=email;
+    say('jobStatus','info',`Resume uploaded (session <code>${runId}</code>). The AI agent is searching live jobs…`);
+    startRun('job',runId,email);
+  }catch(err){
+    say('jobStatus','err',`Webhook request failed: ${err.message}. Verify your n8n workflow is Active and CORS is enabled (Settings tab).`);
+  }finally{
+    btn.disabled=false;btn.textContent='Run AI Job Matcher & CV Tailor';
+  }
+}
+
+async function submitScholarshipSearch(e){
+  e.preventDefault();
+  const baseUrl=getBaseUrl();
+  const email=$('scholUserEmail').value.trim();
+  const fileInput=$('scholResumeFile');
+  const runId='schol_'+Date.now();
+  const fd=new FormData();
+  if(fileInput.files.length) fd.append('resume',fileInput.files[0]);
+  fd.append('email',email);
+  fd.append('run_id',runId);
+  fd.append('mode','scholarship');
+  fd.append('level',$('scholLevel').value);
+  fd.append('field',$('scholField').value.trim());
+  fd.append('home_country',$('scholHomeCountry').value.trim());
+  fd.append('destination',$('scholDestination').value.trim());
+  fd.append('funding',$('scholFunding').value.trim());
+  fd.append('keywords',$('scholKeywords').value.trim());
+  const btn=$('scholSubmitBtn');btn.disabled=true;btn.textContent='Starting search…';
+  say('scholStatus','','');
+  try{
+    const res=await fetch(`${baseUrl}/applypilot-scholarship-find`,{method:'POST',body:fd});
+    if(!res.ok) throw new Error(`HTTP ${res.status}`);
+    $('scholEmailFilter').value=email;
+    say('scholStatus','info',`Scholarship search started (session <code>${runId}</code>). AI agents are verifying deadlines…`);
+    startRun('scholarship',runId,email);
+  }catch(err){
+    say('scholStatus','err',`Webhook request failed: ${err.message}. Check your n8n URL and active status (Settings tab).`);
+  }finally{
+    btn.disabled=false;btn.textContent='Find & Score Scholarships';
+  }
+}
+
+async function submitProfessorSearch(e){
+  e.preventDefault();
+  const baseUrl=getBaseUrl();
+  const email=$('profUserEmail').value.trim();
+  const fileInput=$('profResumeFile');
+  if(!fileInput.files.length) return;
+  const runId='prof_'+Date.now();
+  const fd=new FormData();
+  fd.append('resume',fileInput.files[0]);
+  fd.append('email',email);
+  fd.append('run_id',runId);
+  fd.append('mode','professor');
+  fd.append('region',$('profRegion').value.trim());
+  fd.append('level',$('profLevel').value);
+  fd.append('research_area',$('profResearchArea').value.trim());
+  const btn=$('profSubmitBtn');btn.disabled=true;btn.textContent='Uploading CV & finding faculty…';
+  say('profStatus','','');
+  try{
+    const res=await fetch(`${baseUrl}/applypilot-professor-find`,{method:'POST',body:fd});
+    if(!res.ok) throw new Error(`HTTP ${res.status}`);
+    $('profEmailFilter').value=email;
+    say('profStatus','info',`CV uploaded (session <code>${runId}</code>). The AI agent is finding professors in ${escapeHtml($('profRegion').value.trim())}…`);
+    startRun('professor',runId,email);
+  }catch(err){
+    say('profStatus','err',`Webhook request failed: ${escapeHtml(err.message)}. Check your n8n URL and active status (Settings tab).`);
+  }finally{
+    btn.disabled=false;btn.textContent='Find Professors, Shortlist & Create Gmail Draft';
+  }
+}
+
+/* ---------- results ---------- */
+let allRecords=[];
+let currentModalRecord=null;
+
+async function fetchResults(manual=false){
+  const baseUrl=getBaseUrl();
+  try{
+    const res=await fetch(`${baseUrl}/applypilot-results`);
+    if(!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data=await res.json();
+    const seenApprovals=new Set();
+    allRecords=Array.isArray(data)?data.slice().reverse().filter(r=>{
+      if(!r.approval_id) return true;
+      if(seenApprovals.has(r.approval_id)) return false;
+      seenApprovals.add(r.approval_id);
+      return true;
+    }):[];
+    renderAll();
+    if(manual) say('settingsStatus','ok',`Loaded ${allRecords.length} records from MasterLog.`);
+  }catch(err){
+    if(manual) say('settingsStatus','err',`Could not fetch results: ${err.message}`);
+  }
+}
+
+function escapeHtml(str){
+  return String(str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+const TYPE_META={
+  job:{label:'Job',icon:'bi-briefcase',badge:'bg-primary-subtle text-primary-emphasis',cls:'',kpi:'bg-primary-subtle text-primary',art:'job',plural:'jobs',link:'Open posting',gap:'Gaps / Deadline'},
+  scholarship:{label:'Scholarship',icon:'bi-mortarboard',badge:'bg-violet-subtle text-violet',cls:'sch',kpi:'bg-violet-subtle text-violet',art:'sch',plural:'scholarships',link:'Open posting',gap:'Gaps / Deadline'},
+  professor:{label:'Professor',icon:'bi-person-workspace',badge:'bg-teal-subtle text-teal',cls:'prof',kpi:'bg-teal-subtle text-teal',art:'prof',plural:'professors',link:'Faculty page',gap:'Research focus / notes'}
+};
+const metaOf=t=>TYPE_META[String(t||'job').toLowerCase()]||TYPE_META.job;
+const safeUrl=u=>/^https?:\/\//i.test(String(u||''))?String(u):'';
+
+function card(item,i=0){
+  const score=Number(item.score||0),m=metaOf(item.record_type);
+  const col=score>=80?'success':score>=70?'primary':'secondary';
+  const url=safeUrl(item.url);
+  const idx=allRecords.indexOf(item);
+  return `
+  <div class="card result fade-up ${m.cls} p-3 p-md-4" style="animation-delay:${i*70}ms">
+    <div class="d-flex justify-content-between align-items-start gap-3">
+      <div>
+        <span class="badge rounded-pill ${m.badge} mb-2"><i class="bi ${m.icon} me-1"></i>${m.label}</span>
+        <h5 class="fw-bold mb-1">${escapeHtml(item.title_or_program||'Untitled')}</h5>
+        <div class="small text-body-secondary"><i class="bi bi-building me-1"></i>${escapeHtml(item.org_or_university||'')}${item.location_or_country?` <i class="bi bi-geo-alt ms-2 me-1"></i>${escapeHtml(item.location_or_country)}`:''}</div>
+      </div>
+      <div class="text-end flex-shrink-0">
+        <div class="fs-4 fw-bold text-${col}">${score}<span class="fs-6 text-body-secondary">/100</span></div>
+        <span class="badge text-bg-light border">${escapeHtml(item.status||'Logged')}</span>
+      </div>
+    </div>
+    <div class="progress my-3" style="height:6px"><div class="progress-bar bg-${col}" style="width:${Math.max(0,Math.min(100,score))}%"></div></div>
+    <p class="small mb-3">${escapeHtml(item.score_reasons||'')}</p>
+    <div class="row g-2 small mb-3">
+      <div class="col-md-6"><div class="p-2 px-3 rounded-3 bg-success-subtle text-success-emphasis h-100"><i class="bi bi-check-circle me-1"></i><strong>Matched:</strong> ${escapeHtml(item.matched_details||'N/A')}</div></div>
+      <div class="col-md-6"><div class="p-2 px-3 rounded-3 bg-warning-subtle text-warning-emphasis h-100"><i class="bi bi-exclamation-triangle me-1"></i><strong>${m.gap}:</strong> ${escapeHtml(item.missing_or_deadline||'N/A')}</div></div>
+    </div>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 border-top pt-3 small">
+      <span class="text-body-secondary"><i class="bi bi-person-lines-fill me-1"></i><strong class="text-body">${escapeHtml(item.recipient_email||'Not listed')}</strong></span>
+      <div class="d-flex gap-2">
+        ${url?`<a href="${escapeHtml(url)}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary"><i class="bi bi-box-arrow-up-right me-1"></i>${m.link}</a>`:''}
+        <button onclick="openModalAt(${idx})" class="btn btn-sm btn-primary"><i class="bi bi-eye me-1"></i>${item.approval_email_subject?'Open approval email':'View CV &amp; email'}</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderList(containerId,type,emailFilterId){
+  const container=$(containerId);
+  const emailFilter=$(emailFilterId).value.trim().toLowerCase();
+  const m=TYPE_META[type];
+  const filtered=allRecords.filter(r=>{
+    if(!r.title_or_program) return false;
+    if(String(r.record_type||'').toLowerCase()!==type) return false;
+    if(emailFilter && !String(r.user_email||'').toLowerCase().includes(emailFilter)) return false;
+    return true;
+  });
+  if(!filtered.length){
+    container.innerHTML=`<div class="card p-5 text-center text-body-secondary fade-up"><svg class="empty-art float mx-auto mb-3"><use href="#art-${m.art}"/></svg>No ${m.plural} matched yet. Submit the form on the left or hit Refresh.</div>`;
+    return;
+  }
+  container.innerHTML=filtered.map(card).join('');
+}
+
+function countUp(){
+  const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  document.querySelectorAll('[data-count]').forEach(el=>{
+    const to=+el.dataset.count;if(reduce||!to){el.textContent=to;return}
+    const t0=performance.now(),d=900;
+    (function step(t){const p=Math.min(1,(t-t0)/d);el.textContent=Math.round(to*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(step)})(t0);
+  });
+}
+function renderOverview(){
+  const of=t=>allRecords.filter(r=>String(r.record_type||'').toLowerCase()===t);
+  const jobs=of('job'),schols=of('scholarship'),profs=of('professor');
+  const scores=allRecords.map(r=>Number(r.score||0)).filter(n=>!isNaN(n));
+  const avg=scores.length?Math.round(scores.reduce((a,b)=>a+b,0)/scores.length):0;
+  const high=scores.filter(n=>n>=80).length;
+  const k=(v,l,ic,cls)=>`<div class="col-6 col-lg"><div class="card p-3 h-100 lift fade-up"><div class="d-flex align-items-center gap-3"><div class="kpi-icon ${cls}"><i class="bi ${ic}"></i></div><div><div class="fs-3 fw-bold lh-1" data-count="${v}">0</div><div class="small text-body-secondary mt-1">${l}</div></div></div></div></div>`;
+  $('kpis').innerHTML=k(jobs.length,'Jobs found','bi-briefcase','bg-primary-subtle text-primary')+k(schols.length,'Scholarships found','bi-mortarboard','bg-violet-subtle text-violet')+k(profs.length,'Professors shortlisted','bi-person-workspace','bg-teal-subtle text-teal')+k(avg,'Average match score','bi-speedometer2','bg-info-subtle text-info-emphasis')+k(high,'High matches (80+)','bi-trophy','bg-success-subtle text-success');
+  $('kpis').querySelectorAll(':scope > div').forEach((c,i)=>c.firstElementChild.style.animationDelay=i*80+'ms');
+  countUp();
+  const feed=$('feed');
+  const recent=allRecords.slice(0,8);
+  if(!recent.length){
+    feed.innerHTML=`<li class="list-group-item border-0 text-center text-body-secondary py-5"><div class="d-flex justify-content-center gap-3 mb-3"><svg class="empty-art float"><use href="#art-job"/></svg><svg class="empty-art float d2"><use href="#art-sch"/></svg><svg class="empty-art float"><use href="#art-prof"/></svg></div>No activity yet. Run a job, scholarship or professor search to get started.</li>`;
+    return;
+  }
+  feed.innerHTML=recent.map((r,i)=>{
+    const m=metaOf(r.record_type),s=Number(r.score||0);
+    return `<li class="list-group-item d-flex align-items-center gap-3 py-3 fade-up" style="animation-delay:${i*60}ms">
+      <div class="kpi-icon ${m.kpi}" style="width:40px;height:40px;font-size:1.1rem"><i class="bi ${m.icon}"></i></div>
+      <div class="flex-grow-1 min-w-0"><div class="fw-semibold text-truncate">${escapeHtml(r.title_or_program||'Untitled')}</div><div class="small text-body-secondary text-truncate">${escapeHtml(r.org_or_university||'')}</div></div>
+      <span class="badge rounded-pill text-bg-${s>=80?'success':s>=70?'primary':'secondary'}">${s}/100</span>
+    </li>`;
+  }).join('');
+}
+
+function renderAll(){
+  renderOverview();
+  renderList('jobResults','job','jobEmailFilter');
+  renderList('scholResults','scholarship','scholEmailFilter');
+  renderList('profResults','professor','profEmailFilter');
+}
+
+/* ---------- modal ---------- */
+function openModalAt(i){const item=allRecords[i];if(item) openModal(item)}
+function openModal(item){
+  currentModalRecord=item;
+  $('modalTitle').textContent=`${item.title_or_program} — ${item.org_or_university}`;
+  $('modalSubtitle').textContent=`Candidate: ${item.candidate_name||'Applicant'} | Score: ${item.score}/100${item.status?' | '+item.status:''}`;
+  const pending=/awaiting approval/i.test(item.status||'');
+  const hasApproval=pending||Boolean(item.approval_email_subject);
+  $('approvalEmailSection').classList.toggle('d-none',!hasApproval);
+  const actions=$('approvalActions');
+  const canDecide=pending&&Boolean(item.approval_id);
+  actions.classList.toggle('d-none',!canDecide);
+  actions.classList.toggle('d-flex',canDecide);
+  actions.querySelectorAll('button').forEach(b=>b.disabled=false);
+  $('approvalActionStatus').textContent='';
+  $('approvalEmailTo').textContent=item.user_email||'';
+  $('approvalEmailSubject').textContent=item.approval_email_subject||`Approval needed: ${item.title_or_program} (${item.score}/100)`;
+  $('approvalEmailBody').textContent=item.approval_email_body||[
+    'Please review this tailored outreach in the ApplyPilot portal.',
+    '',
+    `Opportunity: ${item.title_or_program} at ${item.org_or_university}`,
+    `Score: ${item.score}/100`,
+    `Send to: ${item.recipient_email}`,
+    `Subject: ${item.email_subject}`,
+    '',
+    item.email_body||''
+  ].join('\n');
+  $('modalRecipient').textContent=item.recipient_email||'No email found';
+  $('modalSubject').textContent=item.email_subject||'';
+  $('modalEmailBody').textContent=item.email_body||'';
+  $('modalCvFrame').srcdoc=item.tailored_cv_html||'<p style="font-family:sans-serif;padding:20px;">No tailored CV HTML generated for this item.</p>';
+  bootstrap.Modal.getOrCreateInstance($('previewModal')).show();
+}
+function closeModal(){bootstrap.Modal.getOrCreateInstance($('previewModal')).hide()}
+async function submitApprovalDecision(decision){
+  if(!currentModalRecord||!currentModalRecord.approval_id) return;
+  const actions=$('approvalActions');
+  const buttons=actions.querySelectorAll('button');
+  buttons.forEach(b=>b.disabled=true);
+  $('approvalActionStatus').textContent='Processing…';
+  try{
+    const res=await fetch(`${getBaseUrl()}/applypilot-approval`,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({approval_id:currentModalRecord.approval_id,decision})
+    });
+    if(!res.ok) throw new Error(`HTTP ${res.status}`);
+    await fetchResults(false);
+    $('approvalActionStatus').textContent=decision==='approve'?'Approved and sent.':'Rejected.';
+    actions.classList.add('d-none');actions.classList.remove('d-flex');
+    const latest=allRecords.find(r=>r.approval_id===currentModalRecord.approval_id);
+    if(latest){
+      currentModalRecord=latest;
+      $('modalSubtitle').textContent=`Candidate: ${latest.candidate_name||'Applicant'} | Score: ${latest.score}/100 | ${latest.status}`;
+    }
+  }catch(err){
+    $('approvalActionStatus').textContent=`Could not process decision: ${err.message}`;
+    buttons.forEach(b=>b.disabled=false);
+  }
+}
+function downloadTailoredCv(){
+  if(!currentModalRecord||!currentModalRecord.tailored_cv_html) return;
+  const blob=new Blob([currentModalRecord.tailored_cv_html],{type:'text/html'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=`${(currentModalRecord.candidate_name||'Candidate').replace(/[^a-z0-9]/gi,'_')}_Tailored_CV.html`;
+  a.click();
+}
+
+/* ---------- init ---------- */
+renderAll();
+if(getBaseUrl()) fetchResults(false);
+</script>
+</body>
+</html>
