@@ -174,7 +174,7 @@ iframe.cv{width:100%;height:380px;background:#fff;border-radius:10px;border:1px 
 
   <!-- SCHOLARSHIPS -->
   <section class="view" id="v-scholarships">
-    <div class="top"><div><h1>Find &amp; Apply Scholarships</h1><p class="sub">Searches official university &amp; funding portals, scores eligibility against your CV, and sends a per-match approval email for each tailored outreach.</p></div><button class="btn" id="refreshSch" onclick="fetchResults(true)">Refresh</button></div>
+    <div class="top"><div><h1>Find &amp; Apply Scholarships</h1><p class="sub">Finds current scholarships, verifies official application portals, and prepares Gmail drafts when a contact email is available.</p></div><button class="btn" id="refreshSch" onclick="fetchResults(true)">Refresh</button></div>
 
     <div class="grid g2">
       <div class="card">
@@ -261,7 +261,7 @@ iframe.cv{width:100%;height:380px;background:#fff;border-radius:10px;border:1px 
     <div class="card" style="max-width:560px">
       <label for="baseUrlInput">n8n webhook base URL</label>
       <input id="baseUrlInput" type="url" placeholder="https://your-n8n-domain/webhook">
-      <div class="hint">Example: https://your-n8n-instance.com/webhook — activate the workflow, enable CORS, and add approval_id, approval_email_subject, approval_email_body, and approval_gmail_thread_id columns to the MasterLog sheet.</div>
+      <div class="hint">Example: https://your-n8n-instance.com/webhook — activate the workflow, enable CORS, and add approval_id, approval_email_subject, approval_email_body, approval_gmail_thread_id, and application_url columns to the MasterLog sheet.</div>
       <button class="btn pri" style="margin-top:14px" onclick="saveBaseUrl()">Save URL</button>
       <div id="settingsStatus" aria-live="polite"></div>
     </div>
@@ -588,6 +588,30 @@ function escapeHtml(str){
   return String(str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 
+function safeHttpUrl(value){
+  try{
+    const url=new URL(String(value||''));
+    return url.protocol==='https:'||url.protocol==='http:'?url.href:'';
+  }catch(err){
+    return '';
+  }
+}
+
+function gmailDraftUrl(item){
+  if(!item.user_email||!item.recipient_email||!item.email_subject||!item.email_body) return '';
+  const body=String(item.email_body).replace(/\\n/g,'\n');
+  const params=new URLSearchParams({
+    authuser:item.user_email,
+    view:'cm',
+    fs:'1',
+    to:item.recipient_email,
+    su:item.email_subject,
+    body,
+    tf:'1'
+  });
+  return `https://mail.google.com/mail/?${params.toString()}`;
+}
+
 function scoreClass(score){
   return score>=80?'p-hi':score>=70?'p-mid':'p-lo';
 }
@@ -603,6 +627,10 @@ function card(item){
   const score=Number(item.score||0);
   const meta=typeMeta(item.record_type);
   const isProf=String(item.record_type||'').toLowerCase()==='professor';
+  const isScholarship=String(item.record_type||'').toLowerCase()==='scholarship';
+  const detailsUrl=safeHttpUrl(item.url);
+  const applicationUrl=isScholarship?safeHttpUrl(item.application_url):'';
+  const gmailUrl=isScholarship?gmailDraftUrl(item):'';
   return `
     <div class="rc">
       <div class="rtop">
@@ -624,7 +652,9 @@ function card(item){
       <div class="foot">
         <span class="muted">Contact: <strong style="color:var(--ink)">${escapeHtml(item.recipient_email||'Not listed')}</strong></span>
         <div style="display:flex;gap:8px">
-          ${item.url?`<a href="${escapeHtml(item.url)}" target="_blank" rel="noopener" class="btn sm">${isProf?'Faculty page':'Open posting'}</a>`:''}
+          ${detailsUrl?`<a href="${escapeHtml(detailsUrl)}" target="_blank" rel="noopener" class="btn sm">${isProf?'Faculty page':isScholarship?'Scholarship details':'Open posting'}</a>`:''}
+          ${applicationUrl?`<a href="${escapeHtml(applicationUrl)}" target="_blank" rel="noopener" class="btn sm pri">Apply manually</a>`:''}
+          ${gmailUrl?`<a href="${escapeHtml(gmailUrl)}" target="_blank" rel="noopener" class="btn sm">Draft email in Gmail</a>`:''}
           <button onclick='openModal(${JSON.stringify(item).replace(/'/g,"&#39;")})' class="btn sm pri">${item.approval_email_subject?'Open approval email':'View CV &amp; email'}</button>
         </div>
       </div>
@@ -707,18 +737,9 @@ function openModal(item){
     item.email_body||''
   ].join('\n');
   const gmailLink=$('openApprovalGmail');
-  if(item.user_email&&item.recipient_email&&item.email_subject&&item.email_body){
-    const body=String(item.email_body).replace(/\\n/g,'\n');
-    const params=new URLSearchParams({
-      authuser:item.user_email,
-      view:'cm',
-      fs:'1',
-      to:item.recipient_email,
-      su:item.email_subject,
-      body,
-      tf:'1'
-    });
-    gmailLink.href=`https://mail.google.com/mail/?${params.toString()}`;
+  const draftUrl=gmailDraftUrl(item);
+  if(draftUrl){
+    gmailLink.href=draftUrl;
     gmailLink.title=`Create a Gmail draft to ${item.recipient_email} in ${item.user_email}'s account`;
     gmailLink.style.display='inline-flex';
   }else{
