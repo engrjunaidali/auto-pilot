@@ -628,6 +628,7 @@ function card(item){
   const meta=typeMeta(item.record_type);
   const isProf=String(item.record_type||'').toLowerCase()==='professor';
   const isScholarship=String(item.record_type||'').toLowerCase()==='scholarship';
+  const showEmailButton=!isScholarship||Boolean(String(item.recipient_email||'').trim());
   const detailsUrl=safeHttpUrl(item.url);
   const applicationUrl=isScholarship?safeHttpUrl(item.application_url):'';
   const gmailUrl=isScholarship?gmailDraftUrl(item):'';
@@ -655,7 +656,7 @@ function card(item){
           ${detailsUrl?`<a href="${escapeHtml(detailsUrl)}" target="_blank" rel="noopener" class="btn sm">${isProf?'Faculty page':isScholarship?'Scholarship details':'Open posting'}</a>`:''}
           ${applicationUrl?`<a href="${escapeHtml(applicationUrl)}" target="_blank" rel="noopener" class="btn sm pri">Apply manually</a>`:''}
           ${gmailUrl?`<a href="${escapeHtml(gmailUrl)}" target="_blank" rel="noopener" class="btn sm">Draft email in Gmail</a>`:''}
-          <button onclick='openModal(${JSON.stringify(item).replace(/'/g,"&#39;")})' class="btn sm pri">${item.approval_email_subject?'Open approval email':'View CV &amp; email'}</button>
+          ${showEmailButton?`<button onclick='openModal(${JSON.stringify(item).replace(/'/g,"&#39;")})' class="btn sm pri">${item.approval_email_subject?'Open approval email':'View CV &amp; email'}</button>`:''}
         </div>
       </div>
     </div>`;
