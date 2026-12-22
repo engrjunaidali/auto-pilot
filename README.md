@@ -1,5 +1,14 @@
 # ApplyPilot
 
+## Group members
+
+| Member | CMS ID |
+| --- | --- |
+| Junaid Ali | **221-25-0003** |
+| Rizwan Ali | **221-25-0005** |
+| Sidrat-ul-Muntha | **221-25-0001** |
+| Noor Muhammad | **221-26-27** |
+
 ApplyPilot is a web portal that helps students and job seekers discover opportunities that fit their background. A user can search for jobs, scholarships, or university professors by sharing a resume or search preferences. An n8n workflow uses AI and web research to find and score relevant matches, prepare tailored CVs or outreach drafts, and save the results for review.
 
 ApplyPilot is an assistant, not an automatic application service: users review the results and approve outreach themselves.
@@ -59,15 +68,6 @@ The portal uses these webhook paths under the configured base URL:
 | `applypilot-professor-find` | Professor search and CV alignment |
 | `applypilot-results` | Load saved results |
 | `applypilot-approval` | Record an approval decision |
-
-## Group members
-
-| Member | CMS ID |
-| --- | --- |
-| Junaid Ali | **Add CMS ID** |
-| Rizwan Ali | **Add CMS ID** |
-| Sidrat-ul-Muntha | **Add CMS ID** |
-| Noor Muhammad | **Add CMS ID** |
 
 ## Notes
 
